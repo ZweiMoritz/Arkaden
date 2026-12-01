@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arkaden — Charakterbögen &amp; Regelwerk</title>
+<title>Arkaden — Character Sheets &amp; Rulebook</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
 <style>
 :root{
@@ -266,18 +266,18 @@ dialog#libDialog::backdrop{background:rgba(0,0,0,.45)}
   <header>
     <h1>🎲 Arkaden</h1>
     <div class="tabbar">
-      <button type="button" class="tabbtn on" id="tabSheet">Charakterbögen</button>
-      <button type="button" class="tabbtn" id="tabWiki">Regelwerk</button>
+      <button type="button" class="tabbtn on" id="tabSheet">Character Sheets</button>
+      <button type="button" class="tabbtn" id="tabWiki">Rulebook</button>
     </div>
     <div id="sheetControls">
-      <select id="charSelect" aria-label="Figur wählen"></select>
-      <button class="small" id="newChar">+ Neu</button>
+      <select id="charSelect" aria-label="Choose character"></select>
+      <button class="small" id="newChar">+ New</button>
     </div>
   </header>
   <div id="app"></div>
   <div id="wikiApp" style="display:none"></div>
 </div>
-<div class="savebar"><div class="pill" id="saveState">lädt…</div></div>
+<div class="savebar"><div class="pill" id="saveState">loading…</div></div>
 <dialog id="libDialog"><div id="libBody"></div></dialog>
 <script>
 /* ============================================================
@@ -296,49 +296,49 @@ const skillCost = v => v * (v + 1) / 2;  // d6=1, d8=+2, d10=+3, d12=+4  -> insg
 const dieName = v => "d" + DICE[Math.max(0, Math.min(MAX_SKILL, v | 0))];
 
 const DOMAINS = [
-  { k: "koerper", name: "Körper", color: "var(--c-koerper)" },
+  { k: "koerper", name: "Physical", color: "var(--c-koerper)" },
   { k: "mental",  name: "Mental", color: "var(--c-mental)" },
-  { k: "sozial",  name: "Sozial", color: "var(--c-sozial)" },
+  { k: "sozial",  name: "Social", color: "var(--c-sozial)" },
 ];
-const DOMAIN_NAME = { koerper: "Körperlich", mental: "Mental", sozial: "Sozial", arkana: "Arkana" };
+const DOMAIN_NAME = { koerper: "Physical", mental: "Mental", sozial: "Social", arkana: "Arcana" };
 
 // short = Beschriftung im Netzdiagramm
 const SKILLS = [
-  { k: "athletik", dom: "koerper", name: "Athletik", short: "Athletik", desc: "Renne, klettere, werfe und springe besser." },
-  { k: "gewandtheit", dom: "koerper", name: "Gewandtheit", short: "Gewandth.", desc: "Verstecke dich in den Schatten und schleich dich an." },
-  { k: "hand_auge", dom: "koerper", name: "Hand-Auge-Koordination", short: "Hand-Auge", desc: "Nützlich für alles, was eine ruhige Hand benötigt, wie Schießen." },
-  { k: "koerperbeherrschung", dom: "koerper", name: "Körperbeherrschung", short: "Körperb.", desc: "Kontrolliere die Bewegung deiner Gliedmaßen, steigere deine Fingerfertigkeit." },
-  { k: "reflex", dom: "koerper", name: "Reflex", short: "Reflex", desc: "Reagiere schnell auf deine Umwelt." },
-  { k: "staerke", dom: "koerper", name: "Stärke", short: "Stärke", desc: "Breche Dinge auf, forme deine Umgebung mit Gewalt, trage mehr Gegenstände." },
-  { k: "toleranz", dom: "koerper", name: "Toleranz", short: "Toleranz", desc: "Halte mehr aus - Schmerzen, Stress, mentale Belastung." },
+  { k: "athletik", dom: "koerper", name: "Athletics", short: "Athletics", desc: "Run, climb, throw and jump better." },
+  { k: "gewandtheit", dom: "koerper", name: "Stealth", short: "Stealth", desc: "Hide in the shadows and sneak up on others." },
+  { k: "hand_auge", dom: "koerper", name: "Hand-Eye Coordination", short: "Hand-Eye", desc: "Useful for everything that requires a steady hand, like shooting." },
+  { k: "koerperbeherrschung", dom: "koerper", name: "Body Control", short: "Body Ctrl.", desc: "Control the movement of your limbs, improve your dexterity." },
+  { k: "reflex", dom: "koerper", name: "Reflexes", short: "Reflexes", desc: "React quickly to your environment." },
+  { k: "staerke", dom: "koerper", name: "Strength", short: "Strength", desc: "Break things open, shape your environment through force, carry more items." },
+  { k: "toleranz", dom: "koerper", name: "Endurance", short: "Endurance", desc: "Withstand more - pain, stress, mental strain." },
 
-  { k: "aufmerksamkeit", dom: "mental", name: "Aufmerksamkeit", short: "Aufmerks.", desc: "Erkenne Interessantes und Verborgenes in deiner Umgebung." },
-  { k: "okkultismus", dom: "mental", name: "Okkultismus", short: "Okkult.", desc: "Lerne die Wege der Magie und des Mystizismus." },
-  { k: "geisteswissenschaften", dom: "mental", name: "Geisteswissenschaften", short: "Geisteswiss.", desc: "Wissen in den Geisteswissenschaften, wie Geschichte, Politik, sogar Strategie." },
-  { k: "technik", dom: "mental", name: "Technik", short: "Technik", desc: "Baue und repariere Gegenstände." },
-  { k: "recherche", dom: "mental", name: "Recherche", short: "Recherche", desc: "Finde bestimmte Informationen in großen Sammlungen an Informationen." },
-  { k: "naturwissenschaften", dom: "mental", name: "Naturwissenschaften", short: "Naturwiss.", desc: "Wissen über die Naturwissenschaften, wie Physik, Chemie, Geologie." },
-  { k: "wildnis", dom: "mental", name: "Wildnis", short: "Wildnis", desc: "Finde dich in der Wildnis zurecht, finde und analysiere die Spuren von Wildtieren." },
+  { k: "aufmerksamkeit", dom: "mental", name: "Awareness", short: "Awareness", desc: "Notice interesting and hidden things in your surroundings." },
+  { k: "okkultismus", dom: "mental", name: "Occultism", short: "Occultism", desc: "Learn the ways of magic and mysticism." },
+  { k: "geisteswissenschaften", dom: "mental", name: "Humanities", short: "Humanities", desc: "Knowledge in the humanities, such as history, politics, even strategy." },
+  { k: "technik", dom: "mental", name: "Engineering", short: "Engineering", desc: "Build and repair items." },
+  { k: "recherche", dom: "mental", name: "Research", short: "Research", desc: "Find specific information in large collections of information." },
+  { k: "naturwissenschaften", dom: "mental", name: "Natural Sciences", short: "Nat. Sci.", desc: "Knowledge of the natural sciences, such as physics, chemistry, geology." },
+  { k: "wildnis", dom: "mental", name: "Wilderness", short: "Wilderness", desc: "Find your way in the wilderness, find and analyze the tracks of wild animals." },
 
-  { k: "autoritaet", dom: "sozial", name: "Autorität", short: "Autorität", desc: "Zeige deine Dominanz gegenüber anderen und zwänge ihnen deinen Willen auf." },
-  { k: "konzeptualisierung", dom: "sozial", name: "Konzeptualisierung", short: "Konzept.", desc: "Verstehe Kreativität, sehe die Kunst in der Welt." },
-  { k: "untersuchen", dom: "sozial", name: "Untersuchen", short: "Untersuch.", desc: "Finde, verstehe und interpretiere die Spuren von Personen." },
-  { k: "drama", dom: "sozial", name: "Drama", short: "Drama", desc: "Lüge und lerne Lügen zu erkennen. Spiele anderen ein Bild von dir vor." },
-  { k: "tierhaltung", dom: "sozial", name: "Tierhaltung", short: "Tierhalt.", desc: "Lerne mit Tieren umzugehen, sie zu reiten und ihre Verhaltensweisen zu verstehen." },
-  { k: "zwielicht", dom: "sozial", name: "Zwielicht", short: "Zwielicht", desc: "Bedrohe andere glaubhaft, erkenne bloße Drohung von echter Gefahr zu unterscheiden." },
-  { k: "charisma", dom: "sozial", name: "Charisma", short: "Charisma", desc: "Webe in normal klingende Sätze Suggestionen ein, versuche anderen sympathisch zu sein." },
+  { k: "autoritaet", dom: "sozial", name: "Authority", short: "Authority", desc: "Show your dominance over others and force your will on them." },
+  { k: "konzeptualisierung", dom: "sozial", name: "Conceptualisation", short: "Concept.", desc: "Understand creativity, see the art in the world." },
+  { k: "untersuchen", dom: "sozial", name: "Investigation", short: "Investig.", desc: "Find, understand and interpret the traces left by people." },
+  { k: "drama", dom: "sozial", name: "Drama", short: "Drama", desc: "Lie and learn to spot lies. Put on a show of yourself for others." },
+  { k: "tierhaltung", dom: "sozial", name: "Animal Handling", short: "Animals", desc: "Learn to deal with animals, ride them and understand their behavior." },
+  { k: "zwielicht", dom: "sozial", name: "Twilight", short: "Twilight", desc: "Credibly threaten others, tell an empty threat from real danger." },
+  { k: "charisma", dom: "sozial", name: "Charisma", short: "Charisma", desc: "Weave suggestions into normal-sounding sentences, try to be likable to others." },
 ];
 const SKILL_BY_KEY = Object.fromEntries(SKILLS.map(s => [s.k, s]));
 
 /* ---- Arkane Archetypen (Extraregeln/Arkane Archetypen) ---- */
 const ARCHETYPES = {
-  "":         { name: "— Art wählen —", start: 0, text: "" },
+  "":         { name: "— choose type —", start: 0, text: "" },
   caster:     { name: "Caster", start: 2,
-                text: "Wirkt Magie mit dem Willen. Legt einen eigenen arkanen Skill fest (mental oder sozial). Bei der Erstellung hat er 2 Punkte für Mächte (eine Macht kostet so viele Punkte wie ihr Rang: also eine Rang 2 oder zwei Rang 1)." },
-  techniker:  { name: "Techniker", start: 2,
-                text: "Wirkt Magie über Geräte oder Gegenstände. Der arkane Skill ist einer der mentalen Skills. Bei der Erstellung 2 Punkte für Mächte (Kosten = Rang)." },
-  planer:     { name: "Planer", start: 4,
-                text: "Wirkt nur vorbereitete Mächte und Rituale. Arkaner Skill ist ein mentaler Skill. Kauft Rezepte statt Mächte: 4 Punkte zum Start (Kosten = Rang), später wandeln sie 1 Aufstiegspunkt in 2 Punkte für Rezepte um." },
+                text: "Casts magic through willpower. Defines their own arcane skill (Mental or Social). At creation they have 2 points for Powers (a Power costs as many points as its Rank: so one Rank 2 or two Rank 1)." },
+  techniker:  { name: "Technician", start: 2,
+                text: "Casts magic through devices or objects. The arcane skill is one of the Mental skills. At creation 2 points for Powers (cost = Rank)." },
+  planer:     { name: "Planner", start: 4,
+                text: "Only casts prepared Powers and Rituals. The arcane skill is a Mental skill. Buys Recipes instead of Powers: 4 points at the start (cost = Rank); later they convert 1 Advancement Point into 2 points for Recipes." },
 };
 
 /* ---- Kosten beim Aufstieg (Charaktererstellung > Aufstiege) ---- */
@@ -347,21 +347,21 @@ const PROFESSION_MAX = 4;
 const profLevelCost = lvl => lvl;        // "Stufe 2 kostet 2, Stufe 3 kostet 3 ..."
 /* Ein arkaner Archetyp IST eine Profession ("Arkaner Archetyp", ohne Stufen). Zu Beginn hat man genau
    eine Profession; weitere gibt es nur, wenn die SL es erlaubt (extraProfessions). */
-const ARCANE_PROFESSION = "Arkaner Archetyp";
+const ARCANE_PROFESSION = "Arcane Archetype";
 const isArcaneName = n => nkey(n) === nkey(ARCANE_PROFESSION);
 const allProfessions = ch => [ch.profession, ...(ch.extraProfessions || [])];
 const hasArcane = ch => allProfessions(ch).some(p => isArcaneName(p.name));
-const isMysticName = n => nkey(n) === nkey("Mystische Kräfte");
+const isMysticName = n => nkey(n) === nkey("Mystic Powers");
 const hasMystic = ch => ch.abilities.some(a => isMysticName(a.name));          // Fähigkeit „Mystische Kräfte“: eigener Skill + Start-Cantrip
 const hasArcaneSkill = ch => archetypeOf(ch) === "caster" || hasMystic(ch);     // eigener, frei benannter arkaner Skill
 const archetypeOf = ch => (hasArcane(ch) ? ch.arcane.archetype : "");
 
 /* ---- Wohlstand: pleite, d4 ... d12 ---- */
 const WEALTH_STEPS = [0, 4, 6, 8, 10, 12];
-const wealthName = w => w ? "d" + w : "pleite";
+const wealthName = w => w ? "d" + w : "broke";
 
-const COST_LABEL = { cantrip: "Cantrip", fokuszauber: "Fokuszauber", ritualzauber: "Ritualzauber" };
-const RANGE_LABEL = { close: "Nah", medium: "Mittel", distant: "Distanz" };
+const COST_LABEL = { "cantrip": "Cantrip", "focus spell": "Focus Spell", "ritual spell": "Ritual Spell" };
+const RANGE_LABEL = { close: "Close", medium: "Medium", distant: "Distant" };
 
 /* ============================================================
    Kleine Helfer
@@ -388,7 +388,7 @@ function h(tag, attrs, ...kids) {
 function num(v) { const x = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(x) ? 0 : x; }
 function uid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-function fmt(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","); }
+function fmt(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
 function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 // Obsidian-Vaults vom Mac speichern Umlaute oft zerlegt (NFD), alles im Browser
 // getippte ist zusammengesetzt (NFC) -> immer vor dem Vergleichen normalisieren.
@@ -400,7 +400,7 @@ function nkey(s) { return String(s || "").trim().toLowerCase().normalize("NFC");
 function newChar() {
   return {
     v: 4,
-    meta: { name: "Neue Figur", player: "", ancestry: "", concept: "" },
+    meta: { name: "New Character", player: "", ancestry: "", concept: "" },
     profession: { name: "", level: 1, notes: "" },
     extraProfessions: [],
     skills: {},                                        // key -> 0..4 (fehlt = 0 = d4)
@@ -426,7 +426,7 @@ const isObj = o => o && typeof o === "object" && !Array.isArray(o);
 function migrateLegacy(old) {
   const ch = newChar();
   const m = old.meta || {};
-  ch.meta.name = m.name || old.name || "Übernommene Figur";
+  ch.meta.name = m.name || old.name || "Imported Character";
   ch.meta.player = m.player || "";
   ch.meta.ancestry = m.ancestry || "";
   ch.meta.concept = m.concept || "";
@@ -435,8 +435,8 @@ function migrateLegacy(old) {
   ch.wounds = (old.wounds || []).map(w => ({ location: w.location || w.name || "", penalty: w.penalty || "", treated: !!(w.treated || w.bandaged) }));
   ch.statusEffects = (old.statusEffects || old.status || []).map(s => ({ name: s.name || "", notes: s.notes || s.effect || "" }));
   ch.powers = (old.powers || []).map(p => ({ name: p.name || "", cost: String(p.cost || "").toLowerCase(), range: "", rank: p.rank || "", aspect: "", trapping: p.trapping || "", src: "start", notes: p.notes || "" }));
-  const lines = ["### Übernommen aus dem alten Bogen", "_Diese Angaben gehören zum alten Regelsystem und wurden nicht in Skills umgerechnet._", ""];
-  if (isObj(old.attrs)) lines.push("**Attribute:** " + Object.entries(old.attrs).map(([k, a]) => k + " d" + (a.die || 4) + (a.bonus ? "+" + a.bonus : "")).join(", "));
+  const lines = ["### Imported from the old sheet", "_These entries belong to the old rule system and were not converted into skills._", ""];
+  if (isObj(old.attrs)) lines.push("**Attributes:** " + Object.entries(old.attrs).map(([k, a]) => k + " d" + (a.die || 4) + (a.bonus ? "+" + a.bonus : "")).join(", "));
   if (Array.isArray(old.skills) && old.skills.length) lines.push("**Skills:** " + old.skills.filter(s => s.name).map(s => s.name + " d" + (s.die || 4)).join(", "));
   if ((old.edges || []).length) lines.push("**Edges:** " + old.edges.map(e => e.name).filter(Boolean).join(", "));
   if ((old.handicaps || []).length) lines.push("**Handicaps:** " + old.handicaps.map(e => e.name || e.notes).filter(Boolean).join(", "));
@@ -508,8 +508,8 @@ function skillEntries(ch) {
   const list = SKILLS.map(s => ({ ...s, value: skillValue(ch, s.k), custom: false }));
   if (hasArcaneSkill(ch)) {
     const a = ch.arcane.skill;
-    list.push({ k: "_arcane", dom: a.domain, name: a.name || "Arkaner Skill", short: (a.name || "Arkana").slice(0, 10),
-      desc: "Dein arkaner Skill (selbst benannt).", value: a.value | 0, custom: true });
+    list.push({ k: "_arcane", dom: a.domain, name: a.name || "Arcane Skill", short: (a.name || "Arcana").slice(0, 10),
+      desc: "Your arcane skill (named by you).", value: a.value | 0, custom: true });
   }
   return list;
 }
@@ -539,15 +539,15 @@ function wornArmor(ch) {
 /* Abgeleitete Werte. "calc" ist die Formel aus dem Regelwerk; ch.over[key]
    überschreibt sie von Hand (z. B. wenn eine Fähigkeit etwas ändert). */
 const DERIVED = [
-  { key: "belastung", label: "Belastungsgrenze", formula: "4 + Stufe Stärke", calc: ch => 4 + skillValue(ch, "staerke") },
-  { key: "fokusMax", label: "Fokus", formula: "1 + Mental", calc: ch => 1 + domainStats(ch).mental.val },
-  { key: "luckMax", label: "Glück", formula: "1 + Sozial", calc: ch => 1 + domainStats(ch).sozial.val },
-  { key: "ruestung", label: "Rüstungswert", formula: "getragene Rüstung", calc: ch => wornArmor(ch).armor },
-  { key: "wundschwelle", label: "Wundschwelle", formula: "6 + Rüstung", calc: ch => 6 + valOf(ch, "ruestung") },
-  { key: "schmerzgrenze", label: "Schmerzgrenze", formula: "Körper×10 + Stufe Toleranz + Rüstung (mind. 6)",
+  { key: "belastung", label: "Encumbrance Limit", formula: "4 + Strength level", calc: ch => 4 + skillValue(ch, "staerke") },
+  { key: "fokusMax", label: "Focus", formula: "1 + Mental", calc: ch => 1 + domainStats(ch).mental.val },
+  { key: "luckMax", label: "Luck", formula: "1 + Social", calc: ch => 1 + domainStats(ch).sozial.val },
+  { key: "ruestung", label: "Armor Value", formula: "worn armor", calc: ch => wornArmor(ch).armor },
+  { key: "wundschwelle", label: "Wound Threshold", formula: "6 + Armor", calc: ch => 6 + valOf(ch, "ruestung") },
+  { key: "schmerzgrenze", label: "Pain Threshold", formula: "Physical×10 + Endurance level + Armor (min. 6)",
     calc: ch => Math.max(6, domainStats(ch).koerper.val * 10 + skillValue(ch, "toleranz") + valOf(ch, "ruestung")) },
-  { key: "runde", label: "Zeit pro Runde", formula: "10 s − Einschränkung", calc: ch => 10 - wornArmor(ch).restr, unit: " s" },
-  { key: "erholungen", label: "Erholungen pro Tag", formula: "3", calc: () => 3 },
+  { key: "runde", label: "Time per Round", formula: "10 s − Restriction", calc: ch => 10 - wornArmor(ch).restr, unit: " s" },
+  { key: "erholungen", label: "Recoveries per Day", formula: "3", calc: () => 3 },
 ];
 const DERIVED_BY_KEY = Object.fromEntries(DERIVED.map(d => [d.key, d]));
 function valOf(ch, key) {
@@ -570,18 +570,18 @@ function arcaneDomain(ch) { return hasArcaneSkill(ch) && ch.arcane.skill.domain 
 function abilityReq(ch, a) {
   // -> {ok, exception, text}
   // Menschen bekommen eine Fähigkeit geschenkt (Domänenanforderung höchstens 1), deren Anforderung sie ignorieren
-  if (a.src === "volk") return a.level > 1 ? { ok: false, exception: false, text: "Volks-Fähigkeit: Domänenanforderung höchstens 1" } : { ok: true, exception: false, text: "" };
+  if (a.src === "volk") return a.level > 1 ? { ok: false, exception: false, text: "Ancestry ability: domain requirement of 1 at most" } : { ok: true, exception: false, text: "" };
   // Mystische Fähigkeiten haben keine Domäne und keine Anforderungen
   if (!a.domain || !a.level) return { ok: true, exception: false, text: "" };
   let dom = a.domain;
   if (dom === "arkana") {
     // Arkane Fähigkeiten haben Stufen; welche Domäne sie brauchen, hängt vom arkanen Skill ab (mental oder sozial)
-    if (!archetypeOf(ch)) return { ok: false, exception: false, text: "Benötigt einen arkanen Archetyp." };
+    if (!archetypeOf(ch)) return { ok: false, exception: false, text: "Requires an Arcane Archetype." };
     dom = arcaneDomain(ch);
   }
   const have = domainStats(ch)[dom].val;
   if (have >= a.level) return { ok: true, exception: false, text: "" };
-  return { ok: false, exception: false, text: DOMAIN_NAME[dom] + " " + a.level + " nötig" + (a.domain === "arkana" ? " (Domäne deines arkanen Skills)" : "") + ", du hast " + have };
+  return { ok: false, exception: false, text: DOMAIN_NAME[dom] + " " + a.level + " required" + (a.domain === "arkana" ? " (domain of your arcane skill)" : "") + ", you have " + have };
 }
 function volkCount(ch) { return ch.abilities.filter(a => a.src === "volk").length; }
 
@@ -630,9 +630,9 @@ function accounting(ch) {
    ============================================================ */
 const LS_KEY = "arkaden-chars-v1";
 const BACKEND = {
-  loadErrorText: "Laden fehlgeschlagen",
-  saveErrorText: "Speichern im Browser fehlgeschlagen (Speicher voll oder gesperrt?)",
-  deleteHint: "Die Figur wird aus diesem Browser gelöscht. Wenn du keine Sicherung (Knopf „Sichern“) hast, ist sie weg.",
+  loadErrorText: "Loading failed",
+  saveErrorText: "Saving in the browser failed (storage full or blocked?)",
+  deleteHint: "The character is deleted from this browser. Without a backup (the “Backup” button) it is gone.",
   pollMs: 3000,
   _cache: {},
   _json(url) {
@@ -646,7 +646,7 @@ const BACKEND = {
     if (p === "/api/wiki") return this._res((await this._json("data/wiki.json")).index);
     if (p === "/api/wiki/note") {
       const w = await this._json("data/wiki.json");
-      return this._res(w.notes[q.get("root") + "|" + q.get("path")] || { error: "Notiz nicht gefunden." });
+      return this._res(w.notes[q.get("root") + "|" + q.get("path")] || { error: "Note not found." });
     }
     if (p === "/api/wiki/search") {
       const w = await this._json("data/wiki.json");
@@ -707,30 +707,30 @@ const BACKEND = {
     const file = document.createElement("input");
     file.type = "file"; file.accept = ".json,application/json"; file.style.display = "none";
     const mk = (t, title, fn) => { const b = document.createElement("button"); b.className = "small"; b.textContent = t; b.title = title; b.onclick = fn; return b; };
-    host.appendChild(mk("💾 Sichern", "Alle Charaktere als Datei herunterladen", () => {
+    host.appendChild(mk("💾 Backup", "Download all characters as a file", () => {
       const d = BACKEND._read();
       const blob = new Blob([JSON.stringify({ characters: d.characters, order: d.order }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-      a.download = "arkaden-charaktere-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+      a.download = "arkaden-characters-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }));
-    host.appendChild(mk("📂 Laden", "Charaktere aus einer Sicherungsdatei hinzufügen", () => file.click()));
+    host.appendChild(mk("📂 Restore", "Add characters from a backup file", () => file.click()));
     host.appendChild(file);
     file.onchange = async () => {
       const f = file.files[0]; file.value = "";
       if (!f) return;
       try {
         const inc = JSON.parse(await f.text());
-        if (!inc || typeof inc.characters !== "object") throw new Error("kein Arkaden-Backup");
+        if (!inc || typeof inc.characters !== "object") throw new Error("not an Arkaden backup");
         const d = BACKEND._read(); let n = 0;
         for (const [id, c] of Object.entries(inc.characters)) {
           let nid = id; if (d.characters[nid]) nid = id + "-" + Math.random().toString(36).slice(2, 6);
           d.characters[nid] = c; d.order.push(nid); n++;
         }
         BACKEND._write(d);
-        alert(n + " Figur(en) geladen.");
+        alert(n + " character(s) loaded.");
         location.reload();
-      } catch (e) { alert("Die Datei konnte nicht gelesen werden: " + e.message); }
+      } catch (e) { alert("The file could not be read: " + e.message); }
     };
   });
 })();
@@ -847,9 +847,9 @@ async function loadData() {
     Object.keys(DATA.characters).forEach(id => { DATA.characters[id] = normalizeChar(DATA.characters[id]); });
     const last = BACKEND.getLast && BACKEND.getLast();
     curId = (last && DATA.characters[last]) ? last : (DATA.order[0] || null);
-    setSaveState("geladen");
+    setSaveState("loaded");
   } catch (e) {
-    setSaveState(BACKEND.loadErrorText || "Laden fehlgeschlagen");
+    setSaveState(BACKEND.loadErrorText || "Loading failed");
   }
   renderSelect();
   renderApp();
@@ -881,7 +881,7 @@ async function pollNow() {
       const f = normalizeChar(fchars[id]);
       if (JSON.stringify(f) !== JSON.stringify(DATA.characters[id] || null)) { DATA.characters[id] = f; changed = true; }
     }
-    if (lastError) { lastError = false; setSaveState("verbunden"); }
+    if (lastError) { lastError = false; setSaveState("connected"); }
     if (!changed) return;
     if (!DATA.order.includes(curId)) curId = DATA.order[0] || null;
     renderSelect();
@@ -895,7 +895,7 @@ function scheduleSave() {
   if (!curId) return;
   dirty = true;
   saveTarget = { id: curId, payload: DATA.characters[curId] };
-  setSaveState("wird gespeichert…");
+  setSaveState("saving…");
   clearTimeout(saveTimer);
   saveTimer = setTimeout(doSave, 1200);
 }
@@ -907,11 +907,11 @@ async function doSave() {
     await BACKEND.save(target.id, target.payload);
     if (saveTarget === target) { dirty = false; saveTarget = null; }
     lastError = false;
-    setSaveState("gespeichert");
+    setSaveState("saved");
     renderSelect();
   } catch (e) {
     lastError = true;
-    setSaveState(BACKEND.saveErrorText || "Fehler beim Speichern");
+    setSaveState(BACKEND.saveErrorText || "Error while saving");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(doSave, 5000);            // automatisch erneut versuchen
   }
@@ -942,7 +942,7 @@ function renderSelect() {
   DATA.order.forEach(id => {
     const c = DATA.characters[id];
     if (!c) return;
-    const o = h("option", { value: id, text: (c.meta.name || "(unbenannt)") + (c.meta.player ? " · " + c.meta.player : "") });
+    const o = h("option", { value: id, text: (c.meta.name || "(unnamed)") + (c.meta.player ? " · " + c.meta.player : "") });
     if (id === curId) o.selected = true;
     sel.appendChild(o);
   });
@@ -960,12 +960,12 @@ function createCharacter() {
 }
 async function deleteCharacter() {
   const ch = CH(); if (!ch) return;
-  if (!(await BACKEND.confirm("„" + (ch.meta.name || "Figur") + "“ wirklich löschen?\n\n" + (BACKEND.deleteHint || "")))) return;
+  if (!(await BACKEND.confirm("Really delete “" + (ch.meta.name || "character") + "”?\n\n" + (BACKEND.deleteHint || "")))) return;
   const id = curId;
   clearTimeout(saveTimer); dirty = false; saveTarget = null;
   try {
     await BACKEND.remove(id);
-  } catch (e) { flashSaveState("Löschen fehlgeschlagen"); return; }
+  } catch (e) { flashSaveState("Deletion failed"); return; }
   delete DATA.characters[id];
   DATA.order = DATA.order.filter(x => x !== id);
   curId = DATA.order[0] || null;
@@ -1017,7 +1017,7 @@ function pipsRow(count, filled, cls, onClick) {
 
 /* Klick zum Bearbeiten; angezeigt wird gerendertes Markdown */
 function notesField(host, get, set, placeholder, big) {
-  const view = h("div", { class: "entrynotes mdview" + (big ? " big" : ""), title: "Klicken zum Bearbeiten" });
+  const view = h("div", { class: "entrynotes mdview" + (big ? " big" : ""), title: "Click to edit" });
   const ta = h("textarea", { class: "notesedit" + (big ? " big" : ""), style: "display:none" });
   const showView = () => {
     const t = get();
@@ -1048,28 +1048,28 @@ function counter(label, hint, value, set, opts) {
    Auswahl aus dem Vault (Dialog)
    ============================================================ */
 function reqFromText(t) {
-  const m = String(t || "").match(/(Körperlich|Koerperlich|Mental|Sozial)\s*(\d)/i);
+  const m = String(t || "").match(/(Physical|Mental|Social)\s*(\d)/i);
   if (!m) return { domain: null, level: null };
-  return { domain: m[1].toLowerCase().startsWith("k") ? "koerper" : m[1].toLowerCase(), level: parseInt(m[2]) };
+  return { domain: ({ physical: "koerper", mental: "mental", social: "sozial" })[m[1].toLowerCase()], level: parseInt(m[2]) };
 }
 const domTag = d => ({ koerper: "k", mental: "m", sozial: "s" }[d] || "");
 
 const PICKERS = {
   abilities: {
-    title: "Fähigkeit wählen", api: "abilities",
-    sort: (a, b) => (DOMAINS.findIndex(d => d.k === a.domain) + 9 * (a.domain === "arkana")) - (DOMAINS.findIndex(d => d.k === b.domain) + 9 * (b.domain === "arkana")) || (a.level || 0) - (b.level || 0) || a.name.localeCompare(b.name, "de"),
-    section: i => i.req || "Sonstige",
+    title: "Choose Ability", api: "abilities",
+    sort: (a, b) => (DOMAINS.findIndex(d => d.k === a.domain) + 9 * (a.domain === "arkana")) - (DOMAINS.findIndex(d => d.k === b.domain) + 9 * (b.domain === "arkana")) || (a.level || 0) - (b.level || 0) || a.name.localeCompare(b.name, "en"),
+    section: i => i.req || "Other",
     tags: i => [i.cats.join(" · ")],
     desc: i => i.text,
-    toggle: { label: "Nur Fähigkeiten zeigen, deren Voraussetzung ich erfülle", test: (i, ch) => abilityReq(ch, i).ok },
+    toggle: { label: "Only show abilities whose requirement I meet", test: (i, ch) => abilityReq(ch, i).ok },
     locked: (i, ch) => !abilityReq(ch, i).ok,
     lockedText: (i, ch) => abilityReq(ch, i).text,
     fromLib: (i, ch) => ({ name: i.name, domain: i.domain, level: i.level, req: i.req, cats: i.cats, src: ch.creation.done ? "kauf" : "start", notes: i.text || "" }),
-    custom: [{ key: "name", label: "Name" }, { key: "req", label: "Anforderung (z. B. „Körperlich 2“, optional)" }],
+    custom: [{ key: "name", label: "Name" }, { key: "req", label: "Requirement (e.g. “Physical 2”, optional)" }],
     fromCustom: (f, ch) => { const r = reqFromText(f.req); return { name: f.name, domain: r.domain, level: r.level, req: f.req || "", cats: [], src: ch.creation.done ? "kauf" : "start", notes: "" }; },
   },
   professions: {
-    title: "Profession wählen", api: "professions",
+    title: "Choose Profession", api: "professions",
     tags: i => [i.section].filter(Boolean),
     desc: i => String(i.text || "").replace(/\*\*/g, "").replace(/^- /gm, "").replace(/\n/g, " · "),
     fromLib: i => ({ name: i.name, notes: i.text || "" }),
@@ -1077,39 +1077,39 @@ const PICKERS = {
     fromCustom: f => ({ name: f.name, notes: "" }),
   },
   powers: {
-    title: "Macht wählen", api: "powers",
-    tags: i => [COST_LABEL[i.cost] || i.cost, RANGE_LABEL[i.range] || i.range, i.rank ? "Rang " + String(i.rank).replace(/^(\d).*/, "$1") : ""],
+    title: "Choose Power", api: "powers",
+    tags: i => [COST_LABEL[i.cost] || i.cost, RANGE_LABEL[i.range] || i.range, i.rank ? "Rank " + String(i.rank).replace(/^(\d).*/, "$1") : ""],
     desc: i => i.body,
     fromLib: (i, ch) => ({ name: i.name, cost: i.cost, range: i.range, rank: i.rank, aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: i.body || "" }),
-    custom: [{ key: "name", label: "Name" }, { key: "cost", label: "Kosten (cantrip / fokuszauber / ritualzauber)" }],
+    custom: [{ key: "name", label: "Name" }, { key: "cost", label: "Cost (cantrip / focus spell / ritual spell)" }],
     fromCustom: (f, ch) => ({ name: f.name, cost: (f.cost || "").toLowerCase(), range: "", rank: "", aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: "" }),
   },
   wounds: {
-    title: "Wunde wählen", api: "wounds",
+    title: "Choose Wound", api: "wounds",
     tags: () => [], desc: i => i.penalty,
     fromLib: i => ({ location: i.name, penalty: i.penalty || "", treated: false }),
-    custom: [{ key: "name", label: "Wundort / Art" }, { key: "penalty", label: "Abzug / Effekt" }],
+    custom: [{ key: "name", label: "Wound location / type" }, { key: "penalty", label: "Penalty / effect" }],
     fromCustom: f => ({ location: f.name, penalty: f.penalty || "", treated: false }),
   },
   status: {
-    title: "Status-Effekt wählen", api: "status",
+    title: "Choose Status Effect", api: "status",
     tags: () => [], desc: i => i.effect,
     fromLib: i => ({ name: i.name, notes: i.effect || "" }),
-    custom: [{ key: "name", label: "Name" }, { key: "effect", label: "Wirkung / Dauer" }],
+    custom: [{ key: "name", label: "Name" }, { key: "effect", label: "Effect / duration" }],
     fromCustom: f => ({ name: f.name, notes: f.effect || "" }),
   },
   gear: {
-    title: "Gegenstand wählen", api: "gear",
+    title: "Choose Item", api: "gear",
     tab: i => i.sheet,
     section: i => i.section,
-    tags: i => [i.kind === "armor" ? "Rüstung " + i.armor : "", i.weight ? "Gewicht " + i.weight : "", (i.stats.find(([k]) => k === "Seltenheit") || [, ""])[1]],
-    desc: i => i.stats.filter(([k]) => k !== "Preis" && k !== "Seltenheit").map(([k, v]) => k + ": " + v).join(" · "),
+    tags: i => [i.kind === "armor" ? "Armor " + i.armor : "", i.weight ? "Weight " + i.weight : "", (i.stats.find(([k]) => k === "Rarity") || [, ""])[1]],
+    desc: i => i.stats.filter(([k]) => k !== "Rarity").map(([k, v]) => k + ": " + v).join(" · "),
     fromLib: (i, ch, target) => ({
       name: i.name, qty: 1, weight: i.weight || "", kind: i.kind,
       notes: i.stats.map(([k, v]) => k + ": " + v).join(" · "),
       armor: i.armor, restriction: i.restriction, worn: i.kind === "armor" && target === "gear",
     }),
-    custom: [{ key: "name", label: "Name" }, { key: "weight", label: "Gewicht (Inventarplätze)" }],
+    custom: [{ key: "name", label: "Name" }, { key: "weight", label: "Weight (inventory slots)" }],
     fromCustom: f => ({ name: f.name, qty: 1, weight: f.weight || "", notes: "" }),
   },
 };
@@ -1122,8 +1122,8 @@ function openPicker(kind, onPick, extra) {
   body.innerHTML = "";
   let items = null, errorMsg = "", tabSel = "", onlyOk = !!cfg.toggle;
 
-  const results = h("div", { id: "libResults" }, h("p", { class: "hint", text: "Lädt…" }));
-  const search = h("input", { type: "search", placeholder: "Suchen…", style: "width:100%;margin-bottom:8px" });
+  const results = h("div", { id: "libResults" }, h("p", { class: "hint", text: "Loading…" }));
+  const search = h("input", { type: "search", placeholder: "Search…", style: "width:100%;margin-bottom:8px" });
   const toggleWrap = h("div"), tabWrap = h("div", { class: "tabs" });
   const listPane = h("div", null, search, toggleWrap, tabWrap, results);
 
@@ -1134,15 +1134,15 @@ function openPicker(kind, onPick, extra) {
     customPane.appendChild(h("div", { style: "margin-bottom:8px" }, h("label", { class: "fieldlabel", text: f.label }), inputs[f.key]));
   });
   customPane.appendChild(h("button", {
-    class: "small primary", text: "Hinzufügen", onclick: () => {
+    class: "small primary", text: "Add", onclick: () => {
       const f = {}; cfg.custom.forEach(c => f[c.key] = inputs[c.key].value.trim());
       if (!f.name) { inputs.name.focus(); return; }
       onPick(cfg.fromCustom(f, ch)); dlg.close();
     }
   }));
 
-  const tList = h("button", { type: "button", class: "tab on", text: "Aus der Liste" });
-  const tCustom = h("button", { type: "button", class: "tab", text: "Eigener Eintrag" });
+  const tList = h("button", { type: "button", class: "tab on", text: "From the list" });
+  const tCustom = h("button", { type: "button", class: "tab", text: "Custom entry" });
   tList.onclick = () => { listPane.style.display = ""; customPane.style.display = "none"; tList.className = "tab on"; tCustom.className = "tab"; };
   tCustom.onclick = () => { listPane.style.display = "none"; customPane.style.display = ""; tList.className = "tab"; tCustom.className = "tab on"; inputs.name.focus(); };
 
@@ -1158,7 +1158,7 @@ function openPicker(kind, onPick, extra) {
 
   function draw() {
     results.innerHTML = "";
-    if (errorMsg) { results.appendChild(h("p", { class: "hint", text: errorMsg + " — du kannst trotzdem einen eigenen Eintrag anlegen." })); return; }
+    if (errorMsg) { results.appendChild(h("p", { class: "hint", text: errorMsg + " — you can still create a custom entry." })); return; }
     if (!items) return;
     const q = nkey(search.value);
     // erst nach Namen suchen; nur wenn der Name nirgends passt, auch in den Beschreibungen
@@ -1168,7 +1168,7 @@ function openPicker(kind, onPick, extra) {
     if (cfg.toggle && onlyOk) list = list.filter(i => cfg.toggle.test(i, ch));
     if (cfg.sort) list = list.slice().sort(cfg.sort);
     if (!list.length) {
-      results.appendChild(h("p", { class: "hint", text: items.length ? "Keine Treffer." : "Im Vault gibt es dafür noch keine Einträge — nutze „Eigener Eintrag“." }));
+      results.appendChild(h("p", { class: "hint", text: items.length ? "No matches." : "There are no entries for this in the vault yet — use “Custom entry”." }));
       return;
     }
     let lastSec = null;
@@ -1197,11 +1197,11 @@ function openPicker(kind, onPick, extra) {
     if (data.error) errorMsg = data.error; else items = data.items || [];
     if (cfg.tab && items) {
       const names = [...new Set(items.map(cfg.tab))];
-      tabWrap.appendChild(h("button", { type: "button", class: "tab on", text: "Alle", onclick: e => pickTab("", e.target) }));
+      tabWrap.appendChild(h("button", { type: "button", class: "tab on", text: "All", onclick: e => pickTab("", e.target) }));
       names.forEach(n => tabWrap.appendChild(h("button", { type: "button", class: "tab", text: n, onclick: e => pickTab(n, e.target) })));
     }
     draw();
-  }).catch(() => { if (seq === pickerSeq) { errorMsg = "Daten nicht lesbar"; draw(); } });
+  }).catch(() => { if (seq === pickerSeq) { errorMsg = "Data could not be read"; draw(); } });
 
   function pickTab(name, btn) { tabSel = name; [...tabWrap.children].forEach(b => b.classList.toggle("on", b === btn)); draw(); }
 }
@@ -1215,9 +1215,9 @@ function render() {
   app.innerHTML = "";
   const ch = CH();
   if (!ch) {
-    app.append(h("div", { class: "card" }, h("h2", { text: "Willkommen" }),
-      h("p", { text: "Noch keine Figur vorhanden." }),
-      h("button", { class: "primary", text: "Neue Figur anlegen", onclick: createCharacter })));
+    app.append(h("div", { class: "card" }, h("h2", { text: "Welcome" }),
+      h("p", { text: "No character yet." }),
+      h("button", { class: "primary", text: "Create new character", onclick: createCharacter })));
     return;
   }
   const L = h("div"), R = h("div");
@@ -1245,47 +1245,47 @@ function renderProfession(c, ch, p, idx) {
   const extra = idx >= 0, arcane = isArcaneName(p.name);
   const nextCost = !arcane && p.level < PROFESSION_MAX ? profLevelCost(p.level + 1) : null;
   const kids = [
-    field(() => p.name, v => p.name = v, { ph: "z. B. Friedhofswärterin", onChange: () => commit() }),
-    h("button", { type: "button", class: "small", text: "Aus der Liste", onclick: () => openPicker("professions", it => { p.name = it.name; if (isArcaneName(it.name)) p.level = 1; if (it.notes && !p.notes) p.notes = it.notes; commit(); }) })];
-  if (!arcane) kids.push(stepper("Stufe " + p.level, p.level,
+    field(() => p.name, v => p.name = v, { ph: "e.g. Cemetery Keeper", onChange: () => commit() }),
+    h("button", { type: "button", class: "small", text: "From the list", onclick: () => openPicker("professions", it => { p.name = it.name; if (isArcaneName(it.name)) p.level = 1; if (it.notes && !p.notes) p.notes = it.notes; commit(); }) })];
+  if (!arcane) kids.push(stepper("Level " + p.level, p.level,
     () => { p.level = Math.max(1, p.level - 1); commit(); },
     () => { p.level = Math.min(PROFESSION_MAX, p.level + 1); commit(); },
     p.level <= 1, p.level >= PROFESSION_MAX));
-  if (extra) kids.push(h("button", { type: "button", class: "x", text: "×", title: "Profession entfernen", onclick: () => { ch.extraProfessions.splice(idx, 1); commit(); } }));
+  if (extra) kids.push(h("button", { type: "button", class: "x", text: "×", title: "Remove profession", onclick: () => { ch.extraProfessions.splice(idx, 1); commit(); } }));
   c.appendChild(h("div", { style: "margin-top:8px" },
-    h("span", { class: "fieldlabel", text: extra ? "Weitere Profession (mit Erlaubnis der SL)" : "Profession" }),
+    h("span", { class: "fieldlabel", text: extra ? "Additional Profession (with GM permission)" : "Profession" }),
     h("div", { class: "row", style: "border:none;padding:0" }, ...kids),
     h("div", { class: "hint", style: "margin:4px 0 0", text: arcane
-      ? "Arkane Archetypen haben keine Stufen. Die Art (Caster, Techniker, Planer) wählst du bei Arkana."
-      : nextCost ? "Die nächste Stufe kostet " + nextCost + " Aufstiegspunkte (Stufe n kostet n; nur der Reihe nach)." : "Höchste Stufe erreicht." })));
-  notesField(c, () => p.notes, v => p.notes = v, "Was kann deine Profession? (Klicken zum Bearbeiten)");
+      ? "Arcane Archetypes have no levels. You choose the type (Caster, Technician, Planner) under Arcana."
+      : nextCost ? "The next level costs " + nextCost + " Advancement Points (level n costs n; only in order)." : "Highest level reached." })));
+  notesField(c, () => p.notes, v => p.notes = v, "What can your Profession do? (click to edit)");
 }
 
 /* ---------------- Identität & Profession ---------------- */
 function renderIdent(host, ch) {
-  const c = card(host, "Identität");
+  const c = card(host, "Identity");
   const lf = (label, get, set, o) => h("label", { class: "f" }, h("span", { class: "fieldlabel", text: label }), field(get, set, o));
   c.appendChild(h("div", { class: "grid g2" },
     lf("Name", () => ch.meta.name, v => ch.meta.name = v),
-    lf("Spieler:in", () => ch.meta.player, v => ch.meta.player = v),
-    lf("Abstammung", () => ch.meta.ancestry, v => ch.meta.ancestry = v)));
+    lf("Player", () => ch.meta.player, v => ch.meta.player = v),
+    lf("Ancestry", () => ch.meta.ancestry, v => ch.meta.ancestry = v)));
 
   renderProfession(c, ch, ch.profession, -1);
   ch.extraProfessions.forEach((p, i) => renderProfession(c, ch, p, i));
   if (ch.creation.done) c.appendChild(h("div", { class: "addbar" }, h("button", {
-    type: "button", class: "small", text: "+ Weitere Profession (nur mit Erlaubnis der SL)", onclick: () => { ch.extraProfessions.push({ name: "", level: 1, notes: "" }); commit(); } })));
-  else c.appendChild(h("div", { class: "hint", text: "Zu Beginn hat eine Figur genau eine Profession. Weitere gibt es später nur, wenn die SL es erlaubt." }));
+    type: "button", class: "small", text: "+ Additional Profession (only with GM permission)", onclick: () => { ch.extraProfessions.push({ name: "", level: 1, notes: "" }); commit(); } })));
+  else c.appendChild(h("div", { class: "hint", text: "At the start a character has exactly one Profession. More only later, if the GM allows it." }));
 
   c.appendChild(h("label", { class: "f", style: "display:block;margin-top:8px" },
-    h("span", { class: "fieldlabel", text: "Konzept" }),
-    field(() => ch.meta.concept, v => ch.meta.concept = v, { area: true, cls: "concept", ph: "Wer ist deine Figur? Was treibt sie an?" })));
+    h("span", { class: "fieldlabel", text: "Concept" }),
+    field(() => ch.meta.concept, v => ch.meta.concept = v, { area: true, cls: "concept", ph: "Who is your character? What drives them?" })));
   c.appendChild(h("div", { style: "margin-top:10px;text-align:right" },
-    h("button", { type: "button", class: "small danger", text: "Figur löschen", onclick: deleteCharacter })));
+    h("button", { type: "button", class: "small danger", text: "Delete character", onclick: deleteCharacter })));
 }
 
 /* ---------------- Domänen + Netzdiagramm ---------------- */
 function renderDomains(host, ch) {
-  const c = card(host, "Domänen", "Domäne = ausgegebene Skillpunkte der Domäne ÷ 10 (abgerundet). Sie bestimmt Belastungsgrenze, Fokus und Glück und schaltet Fähigkeiten frei.");
+  const c = card(host, "Domains", "Domain = skill points spent in the domain ÷ 10 (rounded down). It determines Encumbrance Limit, Focus and Luck and unlocks abilities.");
   const st = domainStats(ch);
   const doms = h("div", { class: "doms" });
   DOMAINS.forEach(d => {
@@ -1293,7 +1293,7 @@ function renderDomains(host, ch) {
     doms.appendChild(h("div", { class: "dom", style: "--dc:" + d.color },
       h("div", { class: "n", text: d.name }),
       h("div", { class: "v", text: s.val }),
-      h("div", { class: "p", text: s.pts + " Punkte · " + (DOMAIN_DIVISOR - into) + " bis " + (s.val + 1) }),
+      h("div", { class: "p", text: s.pts + " points · " + (DOMAIN_DIVISOR - into) + " to " + (s.val + 1) }),
       h("div", { class: "bar" }, h("i", { style: "width:" + (into * 100 / DOMAIN_DIVISOR) + "%" }))));
   });
   c.appendChild(h("div", { class: "domwrap" }, doms, h("div", { class: "radarwrap" }, radarSVG(ch))));
@@ -1343,19 +1343,19 @@ function radarSVG(ch) {
 function renderSkills(host, ch) {
   const acc = accounting(ch), st = domainStats(ch);
   const badge = acc.creation
-    ? h("span", { class: "badge " + (acc.skillLeft < 0 ? "warn" : acc.skillLeft === 0 ? "fine" : ""), text: acc.skillPts + " / " + START_SKILL_POINTS + " Punkte" })
-    : h("span", { class: "badge", text: acc.skillPts + " Punkte" });
-  const c = card(host, "Skills", "Jeder Skill startet auf d4. d6 kostet 1 Punkt, d8 weitere 2, d10 weitere 3, d12 weitere 4 (zusammen 10).", badge);
+    ? h("span", { class: "badge " + (acc.skillLeft < 0 ? "warn" : acc.skillLeft === 0 ? "fine" : ""), text: acc.skillPts + " / " + START_SKILL_POINTS + " points" })
+    : h("span", { class: "badge", text: acc.skillPts + " points" });
+  const c = card(host, "Skills", "Every skill starts at d4. d6 costs 1 point, d8 another 2, d10 another 3, d12 another 4 (10 in total).", badge);
 
   const entries = skillEntries(ch);
   DOMAINS.forEach(d => {
     const g = h("div", { class: "sgroup", style: "--dc:" + d.color });
-    g.appendChild(h("h3", null, d.name, h("span", { text: "Domäne " + st[d.k].val + " · " + st[d.k].pts + " Punkte" })));
+    g.appendChild(h("h3", null, d.name, h("span", { text: "Domain " + st[d.k].val + " · " + st[d.k].pts + " points" })));
     entries.filter(e => e.dom === d.k).forEach(e => g.appendChild(skillRow(ch, e)));
     c.appendChild(g);
   });
   if (!hasArcaneSkill(ch))
-    c.appendChild(h("div", { class: "hint", style: "margin-top:10px", text: "Caster und Figuren mit der Fähigkeit „Mystische Kräfte“ legen einen eigenen arkanen Skill fest, der hier zusätzlich auftaucht." }));
+    c.appendChild(h("div", { class: "hint", style: "margin-top:10px", text: "Casters and characters with the ability “Mystic Powers” define their own arcane skill, which additionally appears here." }));
 }
 
 function skillRow(ch, e) {
@@ -1364,26 +1364,26 @@ function skillRow(ch, e) {
   if (e.custom) {
     const a = ch.arcane.skill;
     row.appendChild(h("div", { class: "nm" },
-      field(() => a.name, v => a.name = v, { cls: "cname", ph: "Name deines arkanen Skills (z. B. Arkana, Glaube)" }),
+      field(() => a.name, v => a.name = v, { cls: "cname", ph: "Name of your arcane skill (e.g. Arcana, Faith)" }),
       h("div", { class: "row", style: "border:none;padding:4px 0 0;gap:6px" },
         selectEl([["mental", "Mental"], ["sozial", "Sozial"]], a.domain, v => { a.domain = v; commit(); }),
-        h("span", { class: "hint", style: "margin:0", text: "Domäne des arkanen Skills" }))));
+        h("span", { class: "hint", style: "margin:0", text: "Domain of the arcane skill" }))));
   } else {
     row.appendChild(h("div", { class: "nm" }, h("b", { text: e.name }), h("span", { text: e.desc })));
   }
   const seg = h("div", { class: "seg" });
-  DICE.forEach((_, v) => seg.appendChild(h("button", { type: "button", class: e.value === v ? "on" : "", text: dieName(v), title: skillCost(v) + " Punkte insgesamt", onclick: () => { setSkillBy(ch, e, v); commit(); } })));
-  row.append(seg, h("span", { class: "cost", text: skillCost(e.value) + " Pkt" }));
+  DICE.forEach((_, v) => seg.appendChild(h("button", { type: "button", class: e.value === v ? "on" : "", text: dieName(v), title: skillCost(v) + " points in total", onclick: () => { setSkillBy(ch, e, v); commit(); } })));
+  row.append(seg, h("span", { class: "cost", text: skillCost(e.value) + " pts" }));
   return row;
 }
 
 /* ---------------- Werte ---------------- */
 function renderValues(host, ch) {
-  const c = card(host, "Werte", "Aus den Regeln berechnet. Ein Feld überschreiben, wenn eine Fähigkeit oder die Spielleitung etwas anderes sagt; leer = automatisch.");
+  const c = card(host, "Values", "Calculated from the rules. Override a field if an ability or the GM says otherwise; empty = automatic.");
   const grid = h("div", { class: "derived" });
   DERIVED.forEach(d => {
     const auto = d.calc(ch);
-    const inp = h("input", { class: "ovr", placeholder: String(auto), title: "Leer = automatisch (" + auto + ")", inputmode: "decimal" });
+    const inp = h("input", { class: "ovr", placeholder: String(auto), title: "Empty = automatic (" + auto + ")", inputmode: "decimal" });
     inp.value = ch.over[d.key] != null ? ch.over[d.key] : "";
     inp.addEventListener("input", () => { ch.over[d.key] = inp.value.trim() === "" ? null : inp.value; touch(); });
     inp.addEventListener("change", render);
@@ -1393,7 +1393,7 @@ function renderValues(host, ch) {
   });
   const wi = WEALTH_STEPS.indexOf(ch.wealth);
   grid.append(
-    h("div", { class: "dv" }, h("div", { class: "k", text: "Wohlstand" }), h("div", { class: "f", text: "Start d6 · unter d4 bist du pleite" }),
+    h("div", { class: "dv" }, h("div", { class: "k", text: "Wealth" }), h("div", { class: "f", text: "Start d6 · below d4 you are broke" }),
       h("div", { class: "ctl" }, h("b", { text: wealthName(ch.wealth) }),
         h("button", { type: "button", text: "−", disabled: wi <= 0, onclick: () => { ch.wealth = WEALTH_STEPS[wi - 1]; commit(); } }),
         h("button", { type: "button", text: "+", disabled: wi >= WEALTH_STEPS.length - 1, onclick: () => { ch.wealth = WEALTH_STEPS[wi + 1]; commit(); } }))));
@@ -1402,105 +1402,105 @@ function renderValues(host, ch) {
 
 /* ---------------- Zustand ---------------- */
 function renderCondition(host, ch) {
-  const c = card(host, "Zustand");
+  const c = card(host, "Condition");
   const line = (k, ...kids) => { const l = h("div", { class: "condline" }, h("span", { class: "k", text: k }), kids); c.appendChild(l); return l; };
 
   // Schmerzpunkte (wie Lebenspunkte: bei 0 geht man zu Boden)
   const { cur, max } = current(ch, "pain", "schmerzgrenze");
   const readout = h("span", { class: "badge" + (cur === 0 ? " warn" : "") });
-  const showPain = v => { readout.textContent = v + " / " + max + (v === 0 ? " · kampfunfähig" : ""); readout.className = "badge" + (v === 0 ? " warn" : ""); };
+  const showPain = v => { readout.textContent = v + " / " + max + (v === 0 ? " · incapacitated" : ""); readout.className = "badge" + (v === 0 ? " warn" : ""); };
   showPain(cur);
   const slider = h("input", { type: "range", min: 0, max: Math.max(1, max), step: 1, value: cur });
   slider.addEventListener("input", () => { ch.pain = parseInt(slider.value); showPain(ch.pain); touch(); });
   slider.addEventListener("change", render);
   const setPain = v => { ch.pain = clamp(v, 0, max); commit(); };
-  line("Schmerzpunkte", h("div", { class: "hpctl" },
+  line("Pain Points", h("div", { class: "hpctl" },
     h("button", { type: "button", text: "−", onclick: () => setPain(cur - 1) }), slider,
     h("button", { type: "button", text: "+", onclick: () => setPain(cur + 1) })), readout);
 
   // Wunden-Übersicht
   const open = ch.wounds.filter(w => !w.treated);
   const dying = ch.wounds.length >= 4 && open.length > 0;
-  line("Wunden",
-    h("span", { class: "badge" + (open.length ? " warn" : "") , text: ch.wounds.length + " gesamt · " + open.length + " unverbunden" }),
-    dying ? h("span", { class: "badge warn", text: "STERBEND" }) : null);
-  if (dying) c.appendChild(h("div", { class: "alert", text: "Sterbend: 4 schwere Wunden. Nach 6 Kampfrunden (1 Minute) ist die Figur tot — sterbend endet, sobald alle Wunden verbunden sind." }));
-  if (open.length) c.appendChild(h("ul", { class: "woundsummary" }, open.map(w => h("li", null, h("b", { text: (w.location || "?") + ": " }), w.penalty || "(kein Abzug hinterlegt)"))));
+  line("Wounds",
+    h("span", { class: "badge" + (open.length ? " warn" : "") , text: ch.wounds.length + " total · " + open.length + " unbandaged" }),
+    dying ? h("span", { class: "badge warn", text: "DYING" }) : null);
+  if (dying) c.appendChild(h("div", { class: "alert", text: "Dying: 4 Severe Wounds. After 6 combat rounds (1 minute) the character is dead — dying ends as soon as all wounds are bandaged." }));
+  if (open.length) c.appendChild(h("ul", { class: "woundsummary" }, open.map(w => h("li", null, h("b", { text: (w.location || "?") + ": " }), w.penalty || "(no penalty recorded)"))));
 
   // Fokus / Glück / Erholungen
   const f = current(ch, "focus", "fokusMax");
-  line("Fokus", f.max ? pipsRow(f.max, f.cur, "focus", i => { ch.focus = f.cur === i + 1 ? i : i + 1; commit(); }) : null,
+  line("Focus", f.max ? pipsRow(f.max, f.cur, "focus", i => { ch.focus = f.cur === i + 1 ? i : i + 1; commit(); }) : null,
     h("span", { class: "hint", style: "margin:0", text: f.cur + " / " + f.max }));
   const lk = current(ch, "luck", "luckMax");
-  line("Glück", lk.max ? pipsRow(lk.max, lk.cur, "luck", i => { ch.luck = lk.cur === i + 1 ? i : i + 1; commit(); }) : null,
+  line("Luck", lk.max ? pipsRow(lk.max, lk.cur, "luck", i => { ch.luck = lk.cur === i + 1 ? i : i + 1; commit(); }) : null,
     h("span", { class: "hint", style: "margin:0", text: lk.cur + " / " + lk.max }));
   const rmax = Math.max(0, Math.floor(valOf(ch, "erholungen"))), rleft = clamp(rmax - ch.recoveries, 0, rmax);
-  line("Erholen heute", pipsRow(rmax, rleft, "rec", i => { const left = rleft === i + 1 ? i : i + 1; ch.recoveries = rmax - left; commit(); }),
-    h("span", { class: "hint", style: "margin:0", text: rleft + " übrig" }));
+  line("Recoveries today", pipsRow(rmax, rleft, "rec", i => { const left = rleft === i + 1 ? i : i + 1; ch.recoveries = rmax - left; commit(); }),
+    h("span", { class: "hint", style: "margin:0", text: rleft + " left" }));
 
   c.appendChild(h("div", { class: "restbar" },
-    h("button", { type: "button", class: "small", text: "Kampf vorbei", title: "Schmerzpunkte wieder voll", onclick: () => { ch.pain = null; commit(); } }),
-    h("button", { type: "button", class: "small", text: "Lange Rast", title: "Schmerzpunkte, Fokus, Glück und Erholungen wieder voll", onclick: () => { ch.pain = null; ch.focus = null; ch.luck = null; ch.recoveries = 0; commit(); } })));
+    h("button", { type: "button", class: "small", text: "Combat over", title: "Pain Points full again", onclick: () => { ch.pain = null; commit(); } }),
+    h("button", { type: "button", class: "small", text: "Long rest", title: "Pain Points, Focus, Luck and Recoveries full again", onclick: () => { ch.pain = null; ch.focus = null; ch.luck = null; ch.recoveries = 0; commit(); } })));
 
   // Status-Effekte
-  c.appendChild(h("div", { class: "condline", style: "margin-top:6px;border:none" }, h("span", { class: "k", text: "Status-Effekte" })));
+  c.appendChild(h("div", { class: "condline", style: "margin-top:6px;border:none" }, h("span", { class: "k", text: "Status Effects" })));
   ch.statusEffects.forEach((s, idx) => c.appendChild(h("div", { class: "row" },
-    field(() => s.name, v => s.name = v, { ph: "Status (z. B. Brennen)" }),
-    field(() => s.notes, v => s.notes = v, { ph: "Wirkung / Dauer" }),
+    field(() => s.name, v => s.name = v, { ph: "Status (e.g. Burning)" }),
+    field(() => s.notes, v => s.notes = v, { ph: "Effect / duration" }),
     h("button", { class: "x", text: "×", onclick: () => { ch.statusEffects.splice(idx, 1); commit(); } }))));
   c.appendChild(h("div", { class: "addbar", style: "margin-top:0" },
-    h("button", { class: "small", text: "+ Status (frei)", onclick: () => { ch.statusEffects.push({ name: "", notes: "" }); commit(); } }),
-    h("button", { class: "small", text: "Aus dem Vault", onclick: () => openPicker("status", it => { ch.statusEffects.push(it); commit(); }) })));
+    h("button", { class: "small", text: "+ Status (free)", onclick: () => { ch.statusEffects.push({ name: "", notes: "" }); commit(); } }),
+    h("button", { class: "small", text: "From the vault", onclick: () => openPicker("status", it => { ch.statusEffects.push(it); commit(); }) })));
 }
 
 /* ---------------- Fähigkeiten ---------------- */
 function srcToggle(ch, entry) {
   if (!ch.creation.done) return null;
   return h("span", { class: "src" },
-    h("button", { type: "button", class: entry.src === "start" ? "on" : "", text: "Start", title: "Zur Startausstattung, kostet nichts", onclick: () => { entry.src = "start"; commit(); } }),
-    h("button", { type: "button", class: entry.src === "kauf" ? "on" : "", text: "Aufstieg", title: "Mit Aufstiegspunkten erworben", onclick: () => { entry.src = "kauf"; commit(); } }));
+    h("button", { type: "button", class: entry.src === "start" ? "on" : "", text: "Start", title: "Part of the starting equipment, costs nothing", onclick: () => { entry.src = "start"; commit(); } }),
+    h("button", { type: "button", class: entry.src === "kauf" ? "on" : "", text: "Advance", title: "Acquired with Advancement Points", onclick: () => { entry.src = "kauf"; commit(); } }));
 }
 
 /* Einklappen: eingeklappte Einträge zeigen nur die Kopfzeile (Name, Tags, Knöpfe) */
 function foldBtn(entry) {
-  return h("button", { type: "button", class: "fold", text: entry.fold ? "▸" : "▾", title: entry.fold ? "Aufklappen" : "Einklappen",
+  return h("button", { type: "button", class: "fold", text: entry.fold ? "▸" : "▾", title: entry.fold ? "Expand" : "Collapse",
     onclick: () => { entry.fold = !entry.fold; commit(); } });
 }
 function foldAll(list) {
   if (list.length < 2) return null;
   const any = list.some(x => !x.fold);
-  return h("button", { type: "button", class: "small", text: any ? "Alle einklappen" : "Alle ausklappen",
+  return h("button", { type: "button", class: "small", text: any ? "Collapse all" : "Expand all",
     onclick: () => { list.forEach(x => x.fold = any); commit(); } });
 }
 
 // Geschenk des Volkes (Menschen): kostenlos, Domänenanforderung höchstens 1, wird ignoriert
 function volkBtn(a) {
   const on = a.src === "volk";
-  return h("button", { type: "button", class: "small" + (on ? " on" : ""), text: on ? "✓ Volk" : "Volk", title: "Geschenkte Fähigkeit deines Volkes (Menschen): kostenlos, Domänenanforderung höchstens 1",
+  return h("button", { type: "button", class: "small" + (on ? " on" : ""), text: on ? "✓ Ancestry" : "Ancestry", title: "Free ability of your Ancestry (Humans): costs nothing, domain requirement of 1 at most",
     onclick: () => { a.src = on ? "start" : "volk"; commit(); } });
 }
 
 function renderAbilities(host, ch) {
-  const c = card(host, "Fähigkeiten", "Der Domänenwert muss mindestens der Stufe der Fähigkeit entsprechen. Menschen bekommen zum Start eine Fähigkeit geschenkt (Domänenanforderung höchstens 1, die du ignorieren darfst): Markiere sie mit „Volk“. Mystische Fähigkeiten haben keine Domäne und keine Anforderungen, kommen aber immer mit einem Nachteil. Arkane Fähigkeiten brauchen ebenfalls eine Domäne; welche Domäne sie brauchen, hängt von der Domäne deines arkanen Skills ab (mental oder sozial). Nach der Erstellung kostet jede " + ABILITY_COST + " Aufstiegspunkte.");
-  if (volkCount(ch) > 1) c.appendChild(h("div", { class: "alert", text: "Nur eine Fähigkeit kann das Geschenk deines Volks sein." }));
+  const c = card(host, "Abilities", "The domain value must be at least the level of the ability. Humans get one ability for free at the start (domain requirement of 1 at most, which you may ignore): mark it with “Ancestry”. Mystic abilities have no domain and no requirements, but always come with a drawback. Arcane abilities also need a domain; which one depends on the domain of your arcane skill (Mental or Social). After creation each costs " + ABILITY_COST + " Advancement Points.");
+  if (volkCount(ch) > 1) c.appendChild(h("div", { class: "alert", text: "Only one ability can be the gift of your Ancestry." }));
   ch.abilities.forEach((a, idx) => {
     const rq = abilityReq(ch, a);
     const e = h("div", { class: "entry" });
     e.appendChild(h("div", { class: "head" },
       foldBtn(a),
-      field(() => a.name, v => a.name = v, { cls: "nameinput", ph: "Fähigkeit" }),
+      field(() => a.name, v => a.name = v, { cls: "nameinput", ph: "Ability" }),
       a.req ? h("span", { class: "tag " + domTag(a.domain), text: a.req }) : null,
       !rq.ok ? h("span", { class: "tag warn", text: rq.text }) : null,
-      (a.cats || []).includes("Mystisch") ? h("span", { class: "tag", title: "Keine Domäne und keine Anforderungen, aber immer mit einem Nachteil", text: "Mystisch" }) : null,
+      (a.cats || []).includes("Mystic") ? h("span", { class: "tag", title: "No domain and no requirements, but always with a drawback", text: "Mystic" }) : null,
       volkBtn(a), a.src === "volk" ? null : srcToggle(ch, a),
       h("button", { class: "x", text: "×", onclick: () => { ch.abilities.splice(idx, 1); commit(); } })));
-    if (!a.fold) notesField(e, () => a.notes, v => a.notes = v, "Effekt, Sonderfälle …");
+    if (!a.fold) notesField(e, () => a.notes, v => a.notes = v, "Effect, special cases …");
     c.appendChild(e);
   });
   c.appendChild(h("div", { class: "addbar" },
-    h("button", { class: "small primary", text: "Aus der Liste", onclick: () => openPicker("abilities", it => { ch.abilities.push(it); commit(); }) }),
+    h("button", { class: "small primary", text: "From the list", onclick: () => openPicker("abilities", it => { ch.abilities.push(it); commit(); }) }),
     foldAll(ch.abilities),
-    h("button", { class: "small", text: "+ Fähigkeit (leer)", onclick: () => { ch.abilities.push({ name: "", domain: null, level: null, req: "", cats: [], src: ch.creation.done ? "kauf" : "start", notes: "" }); commit(); } })));
+    h("button", { class: "small", text: "+ Ability (blank)", onclick: () => { ch.abilities.push({ name: "", domain: null, level: null, req: "", cats: [], src: ch.creation.done ? "kauf" : "start", notes: "" }); commit(); } })));
 }
 
 /* ---------------- Arkana ---------------- */
@@ -1510,36 +1510,36 @@ function hasAspects(p) { return /^#{2,6}\s+\S/m.test(p.notes || "") || !!p.aspec
 function renderArcana(host, ch) {
   const ar = ch.arcane, arch = ARCHETYPES[archetypeOf(ch)];
   const planer = archetypeOf(ch) === "planer";
-  if (!hasArcane(ch) && !hasMystic(ch) && !ch.powers.length) return;      // Arkana gibt es nur mit der Profession „Arkaner Archetyp“
-  const c = card(host, "Arkana", hasArcane(ch) ? "Du hast die Profession „Arkaner Archetyp“. Wähle hier, welche der drei Arten (Extraregeln › Arkane Archetypen)." : "Du hast die Fähigkeit „Mystische Kräfte“: einen Cantrip des ersten Rangs zum Start, weitere Cantrips kaufst du mit Aufstiegspunkten.");
+  if (!hasArcane(ch) && !hasMystic(ch) && !ch.powers.length) return;      // Arcana only with the Profession “Arcane Archetype”
+  const c = card(host, "Arcana", hasArcane(ch) ? "You have the Profession “Arcane Archetype”. Choose here which of the three types (Extra Rules › Arcane Archetypes)." : "You have the ability “Mystic Powers”: a Rank 1 Cantrip at the start; you buy further Cantrips with Advancement Points.");
   if (hasArcane(ch)) c.appendChild(h("div", { class: "row", style: "border:none;padding:0" },
     selectEl(Object.entries(ARCHETYPES).map(([k, a]) => [k, a.name]), ar.archetype, v => { ar.archetype = v; commit(); })));
   if (arch.text) c.appendChild(h("div", { class: "hint", style: "margin:6px 0", text: arch.text }));
 
   if (["techniker", "planer"].includes(archetypeOf(ch))) {
     c.appendChild(h("div", { class: "row", style: "border:none" },
-      h("span", { class: "fieldlabel", style: "margin:0", text: "Arkaner Skill (mental)" }),
-      selectEl([["", "— wählen —"], ...SKILLS.filter(s => s.dom === "mental").map(s => [s.k, s.name])], ar.ref, v => { ar.ref = v; commit(); })));
+      h("span", { class: "fieldlabel", style: "margin:0", text: "Arcane skill (Mental)" }),
+      selectEl([["", "— choose —"], ...SKILLS.filter(s => s.dom === "mental").map(s => [s.k, s.name])], ar.ref, v => { ar.ref = v; commit(); })));
   }
-  if (hasArcaneSkill(ch)) c.appendChild(h("div", { class: "hint", text: "Deinen arkanen Skill benennst du direkt bei den Skills (in der Domäne, die du dort einstellst)." }));
-  if (planer) c.appendChild(h("label", { class: "f" }, h("span", { class: "fieldlabel", text: "Skill, mit dem andere deine vorbereiteten Mächte entfesseln" }),
-    field(() => ar.unleash, v => ar.unleash = v, { ph: "z. B. Reflex (Tränke schnell trinken)" })));
+  if (hasArcaneSkill(ch)) c.appendChild(h("div", { class: "hint", text: "You name your arcane skill directly under Skills (in the domain you set there)." }));
+  if (planer) c.appendChild(h("label", { class: "f" }, h("span", { class: "fieldlabel", text: "Skill that others use to unleash your prepared Powers" }),
+    field(() => ar.unleash, v => ar.unleash = v, { ph: "e.g. Reflexes (drinking potions quickly)" })));
 
   if (!archetypeOf(ch) && !hasMystic(ch) && !ch.powers.length) return;
-  const noun = planer ? "Rezepte" : "Mächte";
+  const noun = planer ? "Recipes" : "Powers";
   c.appendChild(h("h2", { style: "margin-top:12px" }, noun,
-    !ch.creation.done && accounting(ch).powerStart ? (() => { const acc = accounting(ch), used = acc.powerUsed, st = acc.powerStart; return h("span", { class: "badge " + (used > st ? "warn" : used === st ? "fine" : ""), text: used + " von " + st + " Startpunkten" }); })() : null));
+    !ch.creation.done && accounting(ch).powerStart ? (() => { const acc = accounting(ch), used = acc.powerUsed, st = acc.powerStart; return h("span", { class: "badge " + (used > st ? "warn" : used === st ? "fine" : ""), text: used + " of " + st + " starting points" }); })() : null));
   ch.powers.forEach((p, idx) => {
     if (!p.more) p.more = [];
     const e = h("div", { class: "entry" });
-    const castBtn = p.cost === "fokuszauber"
-      ? h("button", { class: "small", text: "Wirken (−1 Fokus)", onclick: () => { const f = current(ch, "focus", "fokusMax"); if (f.cur < 1) { flashSaveState("Nicht genug Fokus."); return; } ch.focus = f.cur - 1; commit(); } })
-      : p.cost === "ritualzauber" ? h("button", { class: "small", text: "Ritual", onclick: () => flashSaveState("Ritual: Komponenten, Zeit und dramatische Aufgabe – siehe Arkana › Rituale.") }) : null;
+    const castBtn = p.cost === "focus spell"
+      ? h("button", { class: "small", text: "Cast (−1 Focus)", onclick: () => { const f = current(ch, "focus", "fokusMax"); if (f.cur < 1) { flashSaveState("Not enough Focus."); return; } ch.focus = f.cur - 1; commit(); } })
+      : p.cost === "ritual spell" ? h("button", { class: "small", text: "Ritual", onclick: () => flashSaveState("Ritual: components, time and a dramatic task – see Arcana › Rituals.") }) : null;
     e.appendChild(h("div", { class: "head" },
       foldBtn(p),
-      field(() => p.name, v => p.name = v, { cls: "nameinput", ph: planer ? "Rezept" : "Macht" }),
+      field(() => p.name, v => p.name = v, { cls: "nameinput", ph: planer ? "Recipe" : "Power" }),
       p.fold && (p.aspect || p.more.length) ? h("span", { class: "tag", text: [p.aspect, ...p.more.map(m => m.name)].filter(Boolean).join(", ") }) : null,
-      p.rank ? h("span", { class: "tag", text: "Rang " + powerRank(p) }) : null,
+      p.rank ? h("span", { class: "tag", text: "Rank " + powerRank(p) }) : null,
       p.cost ? h("span", { class: "tag", text: COST_LABEL[p.cost] || p.cost }) : null,
       p.range ? h("span", { class: "tag", text: RANGE_LABEL[p.range] || p.range }) : null,
       castBtn, srcToggle(ch, p),
@@ -1548,106 +1548,106 @@ function renderArcana(host, ch) {
     const hasAsp = hasAspects(p);
     if (hasAsp) {
     eb.appendChild(h("div", { class: "sub" },
-      h("label", null, h("span", { class: "fieldlabel", text: "Aspekt" }), field(() => p.aspect, v => p.aspect = v, { ph: "gewählter Aspekt" })),
-      h("label", null, h("span", { class: "fieldlabel", text: "Trapping" }), field(() => p.trapping, v => p.trapping = v, { ph: "z. B. Feuerball, Insektenschwarm" }))));
+      h("label", null, h("span", { class: "fieldlabel", text: "Aspect" }), field(() => p.aspect, v => p.aspect = v, { ph: "chosen Aspect" })),
+      h("label", null, h("span", { class: "fieldlabel", text: "Trapping" }), field(() => p.trapping, v => p.trapping = v, { ph: "e.g. fireball, swarm of insects" }))));
     if (!p.more) p.more = [];
     p.more.forEach((m, mi) => eb.appendChild(h("div", { class: "row", style: "border:none;padding:2px 0" },
-      h("span", { class: "fieldlabel", text: "Weiterer Aspekt" }),
-      field(() => m.name, v => m.name = v, { ph: "z. B. Krallen" }),
-      h("span", { class: "tag", text: "Rang " + powerRank(p) + " = " + powerRank(p) + " Pkt." }),
+      h("span", { class: "fieldlabel", text: "Further Aspect" }),
+      field(() => m.name, v => m.name = v, { ph: "e.g. Claws" }),
+      h("span", { class: "tag", text: "Rank " + powerRank(p) + " = " + powerRank(p) + " pts." }),
       srcToggle(ch, m),
-      h("button", { class: "x", text: "×", title: "Aspekt entfernen", onclick: () => { p.more.splice(mi, 1); commit(); } }))));
-    eb.appendChild(h("div", { class: "addbar", style: "margin:2px 0" }, h("button", { type: "button", class: "small", text: "+ Weiterer Aspekt (kostet Rang " + powerRank(p) + ")",
-      title: "Die Macht ein weiteres Mal erwerben, um einen anderen Aspekt dauerhaft zu nutzen", onclick: () => { p.more.push({ name: "", src: ch.creation.done ? "kauf" : "start" }); commit(); } })));
+      h("button", { class: "x", text: "×", title: "Remove Aspect", onclick: () => { p.more.splice(mi, 1); commit(); } }))));
+    eb.appendChild(h("div", { class: "addbar", style: "margin:2px 0" }, h("button", { type: "button", class: "small", text: "+ Further Aspect (costs Rank " + powerRank(p) + ")",
+      title: "Acquire the Power once more to permanently use another Aspect", onclick: () => { p.more.push({ name: "", src: ch.creation.done ? "kauf" : "start" }); commit(); } })));
     } else {
-      eb.appendChild(h("div", { class: "sub" }, h("label", null, h("span", { class: "fieldlabel", text: "Trapping" }), field(() => p.trapping, v => p.trapping = v, { ph: "z. B. Feuerball, Insektenschwarm" }))));
+      eb.appendChild(h("div", { class: "sub" }, h("label", null, h("span", { class: "fieldlabel", text: "Trapping" }), field(() => p.trapping, v => p.trapping = v, { ph: "e.g. fireball, swarm of insects" }))));
     }
-    notesField(eb, () => p.notes, v => p.notes = v, "Wirkung, Beschreibung …");
+    notesField(eb, () => p.notes, v => p.notes = v, "Effect, description …");
     c.appendChild(e);
   });
   c.appendChild(h("div", { class: "addbar" },
-    h("button", { class: "small primary", text: "Aus der Liste", onclick: () => openPicker("powers", it => { ch.powers.push(it); commit(); }) }),
+    h("button", { class: "small primary", text: "From the list", onclick: () => openPicker("powers", it => { ch.powers.push(it); commit(); }) }),
     foldAll(ch.powers),
-    h("button", { class: "small", text: "+ " + (planer ? "Rezept" : "Macht") + " (leer)", onclick: () => { ch.powers.push({ name: "", cost: "", range: "", rank: "", aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: "" }); commit(); } })));
+    h("button", { class: "small", text: "+ " + (planer ? "Recipe" : "Power") + " (blank)", onclick: () => { ch.powers.push({ name: "", cost: "", range: "", rank: "", aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: "" }); commit(); } })));
 }
 
 /* ---------------- Wunden ---------------- */
 function addWound(ch, w) {
-  if (ch.wounds.some(x => x.treated)) flashSaveState("Neue Wunde: alle verbundenen Wunden sind wieder aufgerissen.", 4000);
+  if (ch.wounds.some(x => x.treated)) flashSaveState("New wound: all bandaged wounds have reopened.", 4000);
   ch.wounds.forEach(x => x.treated = false);          // Kampfsystem: neue schwere Wunde reißt verbundene wieder auf
   ch.wounds.push(w);
   commit();
 }
 function renderWounds(host, ch) {
-  const c = card(host, "Schwere Wunden", "Je " + valOf(ch, "wundschwelle") + " Schadenspunkte in einem Angriff (6 + Rüstungswert) ergeben eine schwere Wunde. Verbunden wirkt sie schwächer. Eine neue Wunde reißt alle verbundenen wieder auf.");
+  const c = card(host, "Severe Wounds", "Every " + valOf(ch, "wundschwelle") + " points of damage in one attack (6 + Armor Value) cause a Severe Wound. Bandaged, it has a weaker effect. A new wound reopens all bandaged ones.");
   ch.wounds.forEach((w, idx) => {
     c.appendChild(h("div", { class: "entry" + (w.treated ? " treated" : "") },
       h("div", { class: "head" },
-        field(() => w.location, v => w.location = v, { cls: "nameinput", ph: "Wundort / Art" }),
-        h("button", { type: "button", class: "small" + (w.treated ? " primary" : ""), text: w.treated ? "verbunden" : "unverbunden", onclick: () => { w.treated = !w.treated; commit(); } }),
+        field(() => w.location, v => w.location = v, { cls: "nameinput", ph: "Wound location / type" }),
+        h("button", { type: "button", class: "small" + (w.treated ? " primary" : ""), text: w.treated ? "bandaged" : "unbandaged", onclick: () => { w.treated = !w.treated; commit(); } }),
         h("button", { class: "x", text: "×", onclick: () => { ch.wounds.splice(idx, 1); commit(); } })),
-      h("div", { style: "margin-top:4px" }, field(() => w.penalty, v => w.penalty = v, { ph: "Abzug / Effekt (solange unverbunden)" }))));
+      h("div", { style: "margin-top:4px" }, field(() => w.penalty, v => w.penalty = v, { ph: "Penalty / effect (while unbandaged)" }))));
   });
   c.appendChild(h("div", { class: "addbar" },
-    h("button", { class: "small", text: "+ Wunde (frei)", onclick: () => addWound(ch, { location: "", penalty: "", treated: false }) }),
-    h("button", { class: "small", text: "Aus dem Vault", onclick: () => openPicker("wounds", it => addWound(ch, it)) })));
+    h("button", { class: "small", text: "+ Wound (free)", onclick: () => addWound(ch, { location: "", penalty: "", treated: false }) }),
+    h("button", { class: "small", text: "From the vault", onclick: () => openPicker("wounds", it => addWound(ch, it)) })));
 }
 
 /* ---------------- Ausrüstung & Lager ---------------- */
 function renderGear(host, ch, key) {
   const isGear = key === "gear";
-  const c = card(host, isGear ? "Ausrüstung" : "Lager",
-    isGear ? "Was du am Körper trägst. Gewicht zählt gegen die Belastungsgrenze. Komponenten, Materialien und Beute trägst du hier als Gegenstände ein (Gewicht 1, Anzahl einstellbar)." + (ch.creation.done ? "" : " Zum Start: zwei gewöhnliche und ein bemerkenswerter Gegenstand aus der Tabelle.") : "Alles, was nicht am Mann ist: Fahrzeug, Versteck, Basis. Zählt nicht für die Belastung.");
+  const c = card(host, isGear ? "Equipment" : "Stash",
+    isGear ? "What you carry on your body. Weight counts against the Encumbrance Limit. Enter components, materials and loot here as items (Weight 1, adjustable quantity)." + (ch.creation.done ? "" : " At the start: two common and one notable item from the table.") : "Everything that is not on your person: vehicle, hideout, base. Does not count toward Encumbrance.");
   ch[key].forEach((g, idx) => {
     const isArmor = g.kind === "armor" || (g.armor | 0) > 0;
     const r = h("div", { class: "row" },
-      field(() => g.name, v => g.name = v, { ph: "Gegenstand" }),
-      field(() => g.qty, v => g.qty = v, { numeric: true, cls: "w-sm", ph: "Anz." }),
-      field(() => g.weight, v => g.weight = v, { numeric: true, cls: "w-sm", ph: "Gew." }),
+      field(() => g.name, v => g.name = v, { ph: "Item" }),
+      field(() => g.qty, v => g.qty = v, { numeric: true, cls: "w-sm", ph: "Qty." }),
+      field(() => g.weight, v => g.weight = v, { numeric: true, cls: "w-sm", ph: "Wt." }),
       h("button", { class: "x", text: "×", onclick: () => { ch[key].splice(idx, 1); commit(); } }));
     if (isGear && isArmor) r.appendChild(h("label", { class: "badge", style: "cursor:pointer" },
       h("input", { type: "checkbox", checked: !!g.worn, style: "margin-right:4px", onchange: e => { g.worn = e.target.checked; commit(); } }),
-      "getragen · Rüstung " + (g.armor | 0) + (g.restriction ? " · Einschr. " + g.restriction : "")));
-    r.appendChild(field(() => g.notes, v => g.notes = v, { area: true, cls: "gearnotes", ph: "Notizen (Werte, Zustand, Herkunft …)" }));
+      "worn · Armor " + (g.armor | 0) + (g.restriction ? " · Restr. " + g.restriction : "")));
+    r.appendChild(field(() => g.notes, v => g.notes = v, { area: true, cls: "gearnotes", ph: "Notes (stats, condition, origin …)" }));
     c.appendChild(r);
   });
   c.appendChild(h("div", { class: "addbar" },
-    h("button", { class: "small primary", text: "Aus der Ausrüstungsliste", onclick: () => openPicker("gear", it => { ch[key].push(it); commit(); }, key) }),
-    h("button", { class: "small", text: "+ Gegenstand", onclick: () => { ch[key].push({ name: "", weight: "", qty: 1, notes: "" }); commit(); } })));
+    h("button", { class: "small primary", text: "From the equipment list", onclick: () => openPicker("gear", it => { ch[key].push(it); commit(); }, key) }),
+    h("button", { class: "small", text: "+ Item", onclick: () => { ch[key].push({ name: "", weight: "", qty: 1, notes: "" }); commit(); } })));
   if (isGear) {
     const limit = valOf(ch, "belastung"), total = carriedWeight(ch);
-    let cls = "fine", txt = "Nicht belastet";
-    if (total > limit * 4) { cls = "warn"; txt = "Über dem Maximum (" + limit * 4 + ") — so viel kannst du nicht tragen."; }
-    else if (total > limit * 3) { cls = "warn"; txt = "Schwer belastet (über " + limit * 3 + "): nur halbe Geschwindigkeit, keine Reaktionen, Nachteil auf körperliche Würfe."; }
-    else if (total > limit) { cls = "warn"; txt = "Belastet (über " + limit + "): Nachteil auf alle körperlichen Würfe."; }
-    c.appendChild(h("div", { class: "status " + cls, text: "Gewicht " + fmt(total) + " / " + limit + " — " + txt }));
+    let cls = "fine", txt = "Not encumbered";
+    if (total > limit * 4) { cls = "warn"; txt = "Over the maximum (" + limit * 4 + ") — you cannot carry that much."; }
+    else if (total > limit * 3) { cls = "warn"; txt = "Heavily encumbered (over " + limit * 3 + "): half speed, no Reactions, Disadvantage on physical rolls."; }
+    else if (total > limit) { cls = "warn"; txt = "Encumbered (over " + limit + "): Disadvantage on all physical rolls."; }
+    c.appendChild(h("div", { class: "status " + cls, text: "Weight " + fmt(total) + " / " + limit + " — " + txt }));
   }
 }
 
 /* ---------------- Notizen ---------------- */
 function renderNotes(host, ch) {
-  const c = card(host, "Notizen", "Klicken zum Bearbeiten. Markdown (fett, kursiv, Überschriften, Listen) wird dargestellt.");
-  notesField(c, () => ch.notes, v => ch.notes = v, "Hier klicken und losschreiben …", true);
+  const c = card(host, "Notes", "Click to edit. Markdown (bold, italics, headings, lists) is rendered.");
+  notesField(c, () => ch.notes, v => ch.notes = v, "Click here and start writing …", true);
 }
 
 /* ---------------- Punkte-Buchhaltung ---------------- */
 function renderAccounting(host, ch) {
   const a = accounting(ch), st = domainStats(ch);
   const row = (l, v, cls) => h("div", { class: "prow" }, h("span", { text: l }), h("span", { class: "v " + (cls || ""), text: v }));
-  const c = card(host, "Punkte-Buchhaltung");
+  const c = card(host, "Point Tracking");
 
   if (a.creation) {
-    c.appendChild(h("div", { class: "hint", text: "Charaktererstellung: " + START_SKILL_POINTS + " Skillpunkte verteilen, Profession und arkanen Archetyp wählen, Fähigkeiten und Startmächte eintragen." }));
-    c.appendChild(row("Skillpunkte ausgegeben", a.skillPts + " / " + START_SKILL_POINTS));
-    DOMAINS.forEach(d => c.appendChild(row("   davon " + d.name, st[d.k].pts + " Punkte → Domäne " + st[d.k].val)));
-    c.appendChild(h("div", { class: "ptotal" }, h("span", { text: "Noch zu verteilen" }),
-      h("span", { class: a.skillLeft < 0 ? "badge warn" : a.skillLeft === 0 ? "badge fine" : "", text: a.skillLeft < 0 ? (-a.skillLeft) + " zu viel" : a.skillLeft })));
-    c.appendChild(row("Fähigkeiten gewählt", ch.abilities.length));
-    if (a.powerStart) c.appendChild(row((archetypeOf(ch) === "planer" ? "Rezepte" : "Mächte") + " (Punkte = Rang)", a.powerUsed + " von " + a.powerStart, a.powerUsed > a.powerStart ? "warn" : ""));
-    c.appendChild(row("Profession", ch.profession.name ? ch.profession.name + " (Stufe " + ch.profession.level + ")" : "noch keine", ch.profession.name ? "" : "warn"));
+    c.appendChild(h("div", { class: "hint", text: "Character creation: distribute " + START_SKILL_POINTS + " skill points, choose a Profession and an Arcane Archetype, enter abilities and starting Powers." }));
+    c.appendChild(row("Skill points spent", a.skillPts + " / " + START_SKILL_POINTS));
+    DOMAINS.forEach(d => c.appendChild(row("   of which " + d.name, st[d.k].pts + " points → Domain " + st[d.k].val)));
+    c.appendChild(h("div", { class: "ptotal" }, h("span", { text: "Still to distribute" }),
+      h("span", { class: a.skillLeft < 0 ? "badge warn" : a.skillLeft === 0 ? "badge fine" : "", text: a.skillLeft < 0 ? (-a.skillLeft) + " too many" : a.skillLeft })));
+    c.appendChild(row("Abilities chosen", ch.abilities.length));
+    if (a.powerStart) c.appendChild(row((archetypeOf(ch) === "planer" ? "Recipes" : "Powers") + " (points = Rank)", a.powerUsed + " of " + a.powerStart, a.powerUsed > a.powerStart ? "warn" : ""));
+    c.appendChild(row("Profession", ch.profession.name ? ch.profession.name + " (Level " + ch.profession.level + ")" : "none yet", ch.profession.name ? "" : "warn"));
     c.appendChild(h("div", { class: "addbar" }, h("button", {
-      class: "primary", text: "Charaktererstellung abschließen", onclick: async () => {
-        if (a.skillLeft > 0 && !(await BACKEND.confirm("Du hast noch " + a.skillLeft + " Skillpunkte nicht verteilt. Trotzdem abschließen?\n(Sie bleiben später frei nutzbar.)"))) return;
+      class: "primary", text: "Finish character creation", onclick: async () => {
+        if (a.skillLeft > 0 && !(await BACKEND.confirm("You still have " + a.skillLeft + " skill points undistributed. Finish anyway?\n(They remain freely usable later.)"))) return;
         ch.creation = { done: true, base: { skillPts: Math.max(START_SKILL_POINTS, a.skillPts), profLevel: ch.profession.level } };
         ch.abilities.forEach(x => { if (x.src !== "volk") x.src = "start"; }); ch.powers.forEach(x => { x.src = "start"; (x.more || []).forEach(m => m.src = "start"); });
         commit();
@@ -1656,25 +1656,25 @@ function renderAccounting(host, ch) {
     return;
   }
 
-  c.appendChild(h("div", { class: "hint", text: "Aufstiegspunkte gibt es nach jeder Session (1 bis 4). Ausgeben kannst du sie für Skill-Steigerungen, Fähigkeiten (" + ABILITY_COST + "), Mächte (Kosten = Rang, eine Rang-3-Macht kostet 3; Planer wandeln 1 Aufstiegspunkt in 2 Machtpunkte um) und Professionsstufen (Stufe n kostet n)." }));
+  c.appendChild(h("div", { class: "hint", text: "You get Advancement Points after every session (1 to 4). You can spend them on skill increases, abilities (" + ABILITY_COST + "), Powers (cost = Rank, a Rank 3 Power costs 3; Planners convert 1 Advancement Point into 2 Power points) and Profession levels (level n costs n)." }));
   const earned = ch.advances.earned;
-  c.appendChild(h("div", { class: "adv" }, h("b", { text: "Erhalten: " + earned }),
+  c.appendChild(h("div", { class: "adv" }, h("b", { text: "Earned: " + earned }),
     h("button", { class: "small", text: "−1", disabled: earned <= 0, onclick: () => { ch.advances.earned = Math.max(0, earned - 1); commit(); } }),
     [1, 2, 3, 4].map(n => h("button", { class: "small", text: "+" + n, onclick: () => { ch.advances.earned = earned + n; commit(); } }))));
   const freeStart = Math.max(0, ch.creation.base.skillPts - a.skillPts);
-  if (freeStart > 0) c.appendChild(h("div", { class: "hint", text: "Du hast noch " + freeStart + " Skillpunkte der Charaktererstellung nicht verteilt — die kannst du kostenlos einsetzen, bevor Skill-Steigerungen Aufstiegspunkte kosten." }));
-  c.appendChild(row("Skill-Steigerungen", fmt(a.skillAdv)));
-  c.appendChild(row("Fähigkeiten (" + ch.abilities.filter(x => x.src === "kauf").length + " × " + ABILITY_COST + ")", fmt(a.abilityPts)));
+  if (freeStart > 0) c.appendChild(h("div", { class: "hint", text: "You still have " + freeStart + " character creation skill points undistributed — you can use them for free before skill increases cost Advancement Points." }));
+  c.appendChild(row("Skill increases", fmt(a.skillAdv)));
+  c.appendChild(row("Abilities (" + ch.abilities.filter(x => x.src === "kauf").length + " × " + ABILITY_COST + ")", fmt(a.abilityPts)));
   const nBuys = a.powerLines.reduce((t, l) => t + l.buys.length, 0);
-  c.appendChild(row((archetypeOf(ch) === "planer" ? "Rezepte" : "Mächte") + " (" + nBuys + " Erwerbe, je Rang)" + (archetypeOf(ch) === "planer" ? " ÷ 2" : ""), fmt(a.powerPts)));
-  a.powerLines.forEach(l => c.appendChild(row("   " + (l.name || "(ohne Namen)") + (l.buys.some(x => x.label) ? ": " + l.buys.map(x => x.label || "–").join(", ") : ""), l.buys.reduce((t, x) => t + x.cost, 0) + " Pkt.")));
-  c.appendChild(row("Professionsstufen", fmt(a.profPts)));
-  c.appendChild(h("div", { class: "ptotal" }, h("span", { text: "Ausgegeben" }), h("span", { text: fmt(a.spent) })));
-  c.appendChild(h("div", { class: "ptotal", style: "border:none;margin:0;padding-top:2px" }, h("span", { text: "Verfügbar" }),
-    h("span", { class: "badge " + (a.left < 0 ? "warn" : a.left === 0 ? "fine" : ""), text: a.left < 0 ? fmt(a.left) + " (zu viel ausgegeben)" : fmt(a.left) })));
+  c.appendChild(row((archetypeOf(ch) === "planer" ? "Recipes" : "Powers") + " (" + nBuys + " purchases, by Rank)" + (archetypeOf(ch) === "planer" ? " ÷ 2" : ""), fmt(a.powerPts)));
+  a.powerLines.forEach(l => c.appendChild(row("   " + (l.name || "(unnamed)") + (l.buys.some(x => x.label) ? ": " + l.buys.map(x => x.label || "–").join(", ") : ""), l.buys.reduce((t, x) => t + x.cost, 0) + " pts.")));
+  c.appendChild(row("Profession levels", fmt(a.profPts)));
+  c.appendChild(h("div", { class: "ptotal" }, h("span", { text: "Spent" }), h("span", { text: fmt(a.spent) })));
+  c.appendChild(h("div", { class: "ptotal", style: "border:none;margin:0;padding-top:2px" }, h("span", { text: "Available" }),
+    h("span", { class: "badge " + (a.left < 0 ? "warn" : a.left === 0 ? "fine" : ""), text: a.left < 0 ? fmt(a.left) + " (overspent)" : fmt(a.left) })));
   c.appendChild(h("div", { class: "addbar" }, h("button", {
-    class: "small", text: "Erstellung wieder öffnen", title: "Zum Korrigieren der Startwerte. Beim erneuten Abschließen gilt der dann aktuelle Stand als Start.", onclick: async () => {
-      if (await BACKEND.confirm("Die Charaktererstellung wieder öffnen?\nBeim erneuten Abschließen zählt der dann aktuelle Stand als Startausstattung.")) { ch.creation.done = false; commit(); }
+    class: "small", text: "Reopen creation", title: "To correct the starting values. When finishing again, the then-current state counts as the start.", onclick: async () => {
+      if (await BACKEND.confirm("Reopen character creation?\nWhen finishing again, the then-current state counts as the starting equipment.")) { ch.creation.done = false; commit(); }
     }
   })));
 }
@@ -1701,7 +1701,7 @@ let wikiTextHits = { q: "", items: [] };
 let wikiSearchTimer = null;
 
 const WIKI_GROUP_LABELS = {
-  "SVGA Edges & Hindrances": "Edges & Hindrances", "Mächte": "Mächte", "Fähigkeiten und Professionen": "Fähigkeiten", "Status": "Status-Effekte", "Wunden": "Wunden",
+  "SVGA Edges & Hindrances": "Edges & Hindrances", "Powers": "Powers", "Abilities and Professions": "Abilities", "Status": "Status Effects", "Wounds": "Wounds",
 };
 const wikiLabel = g => WIKI_GROUP_LABELS[g.normalize("NFC")] || g;
 
@@ -1711,7 +1711,7 @@ async function loadWikiIndex(silent) {
     const data = await res.json();
     const before = JSON.stringify(WIKI.roots);
     WIKI.loaded = true;
-    WIKI.error = data.configured ? null : "VAULT_PATH ist in server.py noch nicht gesetzt.";
+    WIKI.error = data.configured ? null : "No rules data found.";
     WIKI.roots = data.roots || [];
     wikiTitleMap = new Map();
     WIKI.roots.forEach(r => (r.notes || []).forEach(n => {
@@ -1728,7 +1728,7 @@ async function loadWikiIndex(silent) {
     }
     if (mode === "wiki" && (!silent || before !== JSON.stringify(WIKI.roots))) renderWiki();
   } catch (e) {
-    if (!silent) { WIKI.loaded = true; WIKI.error = "Server nicht erreichbar."; if (mode === "wiki") renderWiki(); }
+    if (!silent) { WIKI.loaded = true; WIKI.error = "Rules could not be loaded."; if (mode === "wiki") renderWiki(); }
   }
 }
 
@@ -1736,7 +1736,7 @@ async function fetchNote(root, path) {
   try {
     const res = await api("/api/wiki/note?root=" + encodeURIComponent(root) + "&path=" + encodeURIComponent(path));
     return await res.json();
-  } catch (e) { return { error: "Server nicht erreichbar." }; }
+  } catch (e) { return { error: "Rules could not be loaded." }; }
 }
 
 async function openWikiNote(root, path, title, anchor) {
@@ -1764,11 +1764,11 @@ const resolveWikiLink = target => wikiTitleMap.get(noteKey(target)) || (target =
 function renderWiki() {
   const host = document.getElementById("wikiApp");
   host.innerHTML = "";
-  if (!WIKI.loaded) { host.appendChild(h("p", { class: "hint", text: "Lädt…" })); return; }
+  if (!WIKI.loaded) { host.appendChild(h("p", { class: "hint", text: "Loading…" })); return; }
   if (WIKI.error && !WIKI.roots.some(r => (r.notes || []).length)) { host.appendChild(h("p", { class: "hint", text: WIKI.error })); return; }
 
   const list = h("div");
-  const search = h("input", { class: "wikisearch", type: "search", placeholder: "Regeln durchsuchen…", value: wikiSearch });
+  const search = h("input", { class: "wikisearch", type: "search", placeholder: "Search the rules…", value: wikiSearch });
   search.addEventListener("input", () => {
     wikiSearch = search.value; renderWikiList(list);
     clearTimeout(wikiSearchTimer);
@@ -1777,7 +1777,7 @@ function renderWiki() {
   const sidebar = h("div", { class: "wikisidebar" }, search, list);
   const content = h("div", { class: "wikicontent" });
   const wrap = h("div", { class: "wikicontentwrap" },
-    h("button", { type: "button", class: "wikibackbtn small", text: "← Zur Liste", onclick: () => { wikiMobileContentView = false; renderWiki(); window.scrollTo(0, 0); } }),
+    h("button", { type: "button", class: "wikibackbtn small", text: "← Back to list", onclick: () => { wikiMobileContentView = false; renderWiki(); window.scrollTo(0, 0); } }),
     content);
   host.appendChild(h("div", { class: "wikigrid" + (wikiMobileContentView ? " contentview" : "") }, sidebar, wrap));
   renderWikiList(list);
@@ -1826,25 +1826,25 @@ function renderWikiList(host) {
     });
   });
   if (q && wikiTextHits.q && wikiTextHits.items.length) {
-    const wrap = h("div", { class: "wikigroup" }, h("h3", null, h("span", { text: "Treffer im Text" }), h("span", { class: "count", text: wikiTextHits.items.length })));
+    const wrap = h("div", { class: "wikigroup" }, h("h3", null, h("span", { text: "Matches in text" }), h("span", { class: "count", text: wikiTextHits.items.length })));
     const ul = h("ul", { class: "wikilist" });
     wikiTextHits.items.forEach(it => ul.appendChild(btn({ key: it.root }, { path: it.path, title: it.title, kind: "md" }, it.snippet)));
     wrap.appendChild(ul); host.appendChild(wrap);
   }
-  if (!host.children.length) host.appendChild(h("p", { class: "wikiempty", text: "Keine Treffer." }));
+  if (!host.children.length) host.appendChild(h("p", { class: "wikiempty", text: "No results." }));
 }
 
 /* ---------------- Inhalt ---------------- */
 function renderWikiContent(host) {
   host.innerHTML = ""; host.classList.remove("prose");
-  if (!wikiActive) { host.appendChild(h("p", { class: "wikiempty", text: "Wähle links einen Eintrag aus dem Regelwerk." })); return; }
+  if (!wikiActive) { host.appendChild(h("p", { class: "wikiempty", text: "Pick an entry from the rulebook on the left." })); return; }
   const key = wikiActive.root + "|" + wikiActive.path;
   const data = wikiNoteCache.get(key);
-  if (!data) { host.appendChild(h("p", { class: "hint", text: "Lädt…" })); return; }
+  if (!data) { host.appendChild(h("p", { class: "hint", text: "Loading…" })); return; }
   if (data.error) { host.appendChild(h("p", { class: "hint", text: data.error })); return; }
   const rootLabel = (WIKI.roots.find(r => r.key === wikiActive.root) || {}).label || "";
   host.append(h("h2", { class: "wikititle", text: data.title }),
-    h("div", { class: "wikigroupname", text: rootLabel + (data.kind === "xlsx" ? " · Excel-Tabelle" : "") }));
+    h("div", { class: "wikigroupname", text: rootLabel + (data.kind === "xlsx" ? " · Excel table" : "") }));
   if (data.kind === "xlsx") { renderWikiXlsx(host, data, key); return; }
   host.classList.add("prose");
   const fm = data.fm || {};
@@ -1862,13 +1862,13 @@ function renderWikiContent(host) {
 
 function renderWikiXlsx(host, data, key) {
   const sheets = data.sheets || [];
-  if (!sheets.length) { host.appendChild(h("p", { class: "wikiempty", text: "Leere Tabelle." })); return; }
+  if (!sheets.length) { host.appendChild(h("p", { class: "wikiempty", text: "Empty table." })); return; }
   if (!wikiXlsxTab.has(key) || !sheets.some(s => s.name === wikiXlsxTab.get(key))) wikiXlsxTab.set(key, sheets[0].name);
   const active = sheets.find(s => s.name === wikiXlsxTab.get(key));
   const fkey = key + "|" + active.name;
 
   const tableHost = h("div", { class: "xlsxtablewrap" });
-  const filter = h("input", { type: "search", placeholder: "In diesem Blatt filtern…", value: wikiXlsxFilter.get(fkey) || "" });
+  const filter = h("input", { type: "search", placeholder: "Filter this sheet…", value: wikiXlsxFilter.get(fkey) || "" });
   filter.addEventListener("input", () => { wikiXlsxFilter.set(fkey, filter.value); drawXlsxTable(tableHost, active, filter.value); });
   const tools = h("div", { class: "xlsxtools" }, filter);
   if (sheets.length > 1) {
@@ -1884,7 +1884,7 @@ function renderWikiXlsx(host, data, key) {
 function drawXlsxTable(host, sheet, filterText) {
   host.innerHTML = "";
   const rows = sheet.rows;
-  if (!rows.length) { host.appendChild(h("p", { class: "wikiempty", text: "Dieses Blatt ist leer." })); return; }
+  if (!rows.length) { host.appendChild(h("p", { class: "wikiempty", text: "This sheet is empty." })); return; }
   const cellText = v => v == null ? "" : String(v);
   const head = rows[0].map(cellText);
   let width = head.length; while (width && head[width - 1] === "") width--;
@@ -1908,7 +1908,7 @@ function drawXlsxTable(host, sheet, filterText) {
     for (let i = 0; i < ncols; i++) tr.appendChild(h("td", { text: cs[i] || "" }));
     body.appendChild(tr); shown++;
   });
-  if (q && !shown) { host.appendChild(h("p", { class: "wikiempty", text: "Keine Zeilen gefunden." })); return; }
+  if (q && !shown) { host.appendChild(h("p", { class: "wikiempty", text: "No rows found." })); return; }
   const thead = h("thead", null, h("tr", null, Array.from({ length: ncols }, (_, i) => h("th", { text: head[i] || "" }))));
   host.appendChild(h("table", null, thead, body));
 }
