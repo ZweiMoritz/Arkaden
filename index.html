@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arkaden — Charakterbögen &amp; Regelwerk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
+<style>
+:root{
+  --bg:#f6f3ee;--card:#fff;--ink:#241f1a;--ink-dim:#6b6157;--line:#e2dccf;
+  --accent:#7a3b2e;--accent2:#4c6b52;--warn:#b23b2e;--fine:#3f7a4d;
+  --c-koerper:#a4452f;--c-mental:#3f7a5a;--c-sozial:#3d6a9a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1815;--card:#262019;--ink:#efe8de;--ink-dim:#a89c8c;--line:#3a332b;
+  --accent:#d98a6f;--accent2:#8fbf9a;--warn:#e6786a;--fine:#7fcf8f;
+  --c-koerper:#e0856b;--c-mental:#7cc79a;--c-sozial:#86b3e0;
+}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:min(1560px,96vw);margin:0 auto;padding:14px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+header h1{font-size:16px;margin:0;flex:1 1 auto}
+select,input,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.small{padding:3px 8px;font-size:12px}
+button.danger{color:var(--warn)}
+#sheetControls{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+#charSelect{flex:1 1 140px;min-width:110px;max-width:280px}
+.two{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-dim);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 .sp{flex:1}
+.hint{font-size:11.5px;color:var(--ink-dim);margin:-2px 0 8px}
+.fieldlabel{display:block;font-size:11px;color:var(--ink-dim);margin-bottom:2px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.g2{grid-template-columns:1fr}}
+label.f{display:block}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:auto;height:auto;padding:0;background:initial;border:initial;accent-color:var(--accent);cursor:pointer}
+input[type=checkbox]::before,input[type=checkbox]::after{content:none!important;display:none!important}
+label.f input,label.f textarea{width:100%}
+textarea{width:100%;min-height:70px;resize:vertical}
+textarea.concept{min-height:110px}
+.x{background:none;border:none;color:var(--warn);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px}
+.addbar{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row input[type=text]{flex:1 1 160px;min-width:120px}
+.row input.w-sm{width:68px;flex:none}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper b{min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
+.badge{font-size:12px;background:var(--bg);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.badge.warn{color:var(--warn)}
+.badge.fine{color:var(--fine)}
+.tag{font-size:11px;color:var(--accent);background:rgba(122,59,46,.08);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tag.k{color:var(--c-koerper);background:color-mix(in srgb,var(--c-koerper) 12%,transparent)}
+.tag.m{color:var(--c-mental);background:color-mix(in srgb,var(--c-mental) 12%,transparent)}
+.tag.s{color:var(--c-sozial);background:color-mix(in srgb,var(--c-sozial) 12%,transparent)}
+.tag.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.status{margin-top:8px;font-size:12.5px;padding-top:8px;border-top:1px solid var(--line)}
+.status.warn{color:var(--warn)}
+.status.fine{color:var(--fine)}
+.alert{margin:6px 0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn);font-size:13px}
+
+/* ---- Domänen ---- */
+.domwrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.doms{flex:0 1 190px;display:grid;grid-template-columns:1fr;gap:8px}
+.dom{border:1px solid var(--line);border-top:3px solid var(--dc);border-radius:8px;padding:8px;text-align:center}
+.dom .n{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dc);font-weight:600}
+.dom .v{font-size:30px;font-weight:700;line-height:1.1}
+.dom .p{font-size:11px;color:var(--ink-dim)}
+.dom .bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.dom .bar i{display:block;height:100%;background:var(--dc)}
+.radarwrap{flex:1 1 300px;min-width:250px;display:flex;justify-content:center}
+.radar{width:100%;max-width:460px;height:auto;touch-action:manipulation}
+.radar .ring{fill:none;stroke:var(--line);stroke-width:1}
+.radar .ring.outer{stroke:var(--ink-dim);stroke-opacity:.55}
+.radar .spoke{stroke:var(--line);stroke-width:1}
+.radar .shape{fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.radar .node{stroke:var(--card);stroke-width:1.5}
+.radar .hit{fill:transparent;cursor:pointer}
+.radar .hit:hover{fill:var(--accent);fill-opacity:.25}
+.radar .lab{font-size:9.5px}
+.radar .ringlabel{font-size:8.5px;fill:var(--ink-dim);font-family:ui-monospace,Menlo,monospace}
+.radar .domlab{font-size:11px;font-weight:700;letter-spacing:.05em}
+@media(max-width:560px){.radarwrap{display:none}}
+
+/* ---- Skills ---- */
+.sgroup{margin-top:4px}
+.sgroup>h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 2px;padding-bottom:3px;color:var(--dc);border-bottom:2px solid var(--dc);display:flex;justify-content:space-between;gap:8px}
+.sgroup>h3 span{font-weight:400;color:var(--ink-dim);text-transform:none;letter-spacing:0}
+.skill{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.skill:last-child{border-bottom:none}
+.skill .nm{flex:1 1 210px;min-width:170px}
+.skill .nm b{display:block;font-size:13.5px}
+.skill .nm span{font-size:11px;color:var(--ink-dim);display:block}
+.skill.arc .nm b::after{content:" ✦";color:var(--accent)}
+.skill .cost{font-size:11px;color:var(--ink-dim);min-width:3.4em;text-align:right}
+.skill input.cname{width:100%;font-weight:600}
+.seg{display:inline-flex;gap:2px}
+.seg button{padding:4px 9px;font-size:12px;min-width:38px}
+.seg button.on{background:var(--dc,var(--accent));color:#fff;border-color:var(--dc,var(--accent))}
+
+/* ---- Werte ---- */
+.derived{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dv .k{font-size:11px;color:var(--ink-dim)}
+.dv .f{font-size:10.5px;color:var(--ink-dim);opacity:.8;margin-bottom:2px}
+.dv b{display:block;font-size:22px;line-height:1.15}
+.dv input.ovr{width:72px;margin-top:3px}
+.dv .ctl{display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap}
+
+/* ---- Zustand ---- */
+.condline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}
+.condline:last-of-type{border-bottom:none}
+.condline .k{font-size:12px;color:var(--ink-dim);min-width:104px}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pip{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:transparent;padding:0}
+.pip.on{background:var(--accent);border-color:var(--accent)}
+.pip.focus.on{background:var(--c-mental);border-color:var(--c-mental)}
+.pip.luck.on{background:var(--c-sozial);border-color:var(--c-sozial)}
+.pip.rec.on{background:var(--c-koerper);border-color:var(--c-koerper)}
+.hpctl{display:flex;align-items:center;gap:6px;flex:1;min-width:150px}
+.hpctl input[type=range]{flex:1;padding:0;accent-color:var(--accent)}
+.woundsummary{margin:4px 0 0;padding-left:18px;font-size:12.5px}
+.restbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* ---- Einträge (Fähigkeiten, Mächte, Wunden, Gegenstände) ---- */
+.entry{border-bottom:1px solid var(--line);padding:8px 0}
+.entry:last-of-type{border-bottom:none}
+.entry .head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.entry .head button.fold{border:none;background:transparent;padding:2px 6px;font-size:14px;cursor:pointer;color:var(--ink-dim);line-height:1}
+.entry .head input.nameinput{flex:1;min-width:130px;font-weight:600}
+.entry .sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.entry .sub label{flex:1 1 140px}
+.entry .sub input{width:100%}
+.entry.treated{opacity:.7}
+.entrynotes{font-size:12.5px;color:var(--ink-dim);margin-top:4px;cursor:text;min-height:1.2em}
+.entrynotes.big{font-size:14px;color:var(--ink);min-height:90px;padding:6px 8px;border:1px dashed var(--line);border-radius:6px}
+textarea.notesedit{margin-top:4px;font-size:12.5px;min-height:60px}
+textarea.notesedit.big{font-size:14px;min-height:120px}
+textarea.gearnotes{flex:1 1 100%;min-height:38px;height:38px;font-size:12.5px;resize:vertical;overflow:auto}
+.mdview h1,.mdview h2,.mdview h3,.mdview h4,.mdview h5,.mdview h6{font-size:13.5px;margin:.6em 0 .2em;color:var(--ink);line-height:1.25}
+.mdview h1{font-size:15px}.mdview h2{font-size:14.5px}
+.mdview p{margin:.3em 0}
+.mdview ul,.mdview ol{margin:.3em 0;padding-left:20px}
+.mdview strong{color:var(--ink)}
+.mdview hr{border:none;border-top:1px solid var(--line);margin:.6em 0}
+.mdview table{border-collapse:collapse;margin:.4em 0;font-size:12px}
+.mdview th,.mdview td{border:1px solid var(--line);padding:2px 6px;text-align:left;vertical-align:top}
+.mdview>:first-child{margin-top:0}
+.src{display:inline-flex}
+.src button{padding:2px 8px;font-size:11px}
+.src button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ---- Buchhaltung ---- */
+.pointswrap{max-width:780px;margin-top:2px}
+.prow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:1px 0}
+.prow .v{font-variant-numeric:tabular-nums}
+.ptotal{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding-top:6px;margin-top:4px;border-top:1px solid var(--line);font-size:13.5px}
+.adv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+
+/* ---- Speicherstatus ---- */
+.savebar{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;justify-content:center;pointer-events:none;z-index:6}
+.savebar .pill{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+/* ---- Auswahl-Dialog ---- */
+dialog#libDialog{border:1px solid var(--line);border-radius:12px;padding:14px;width:min(560px,94vw);max-height:84vh;background:var(--card);color:var(--ink)}
+dialog#libDialog::backdrop{background:rgba(0,0,0,.45)}
+.libhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.libhead h3{margin:0;font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12.5px;color:var(--ink-dim)}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#libResults{max-height:46vh;overflow:auto}
+.libitem{padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.libitem:hover{background:var(--bg)}
+.libitem.locked{opacity:.5}
+.libitem-name{font-weight:600;font-size:13.5px}
+.libitem-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.libitem-desc{font-size:12px;color:var(--ink-dim);margin-top:2px}
+.libsection{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-dim);padding:8px 4px 2px}
+.ranktoggle{font-size:12px;color:var(--ink-dim);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+
+/* ---- Tabs oben ---- */
+.tabbar{display:flex;gap:4px}
+.tabbtn{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:12.5px;color:var(--ink-dim)}
+.tabbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ---- Wiki ---- */
+.wikigrid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.wikigrid{grid-template-columns:290px 1fr;align-items:start}}
+@media(max-width:819px){
+  .wikigrid.contentview .wikisidebar{display:none}
+  .wikigrid:not(.contentview) .wikicontentwrap{display:none}
+}
+.wikibackbtn{display:none;margin-bottom:10px}
+@media(max-width:819px){.wikibackbtn{display:inline-flex}}
+.wikisidebar{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+@media(min-width:820px){.wikisidebar{max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px)}}
+.wikisearch{width:100%;margin-bottom:8px}
+.wikigroup{margin-bottom:8px}
+.wikigroup h3{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-dim);margin:0 0 2px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4px 2px;user-select:none}
+.wikigroup h3:hover{color:var(--ink)}
+.wikigroup .count{font-weight:400;opacity:.7}
+.wikilist{list-style:none;margin:0;padding:0}
+.wikilist button{display:block;width:100%;text-align:left;background:none;border:none;padding:4px 6px;border-radius:5px;font-size:12.5px;color:var(--ink)}
+.wikilist button:hover{background:var(--bg)}
+.wikilist button.active{background:var(--accent);color:#fff}
+.xlsxbadge{font-size:9.5px;color:var(--ink-dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:5px;vertical-align:middle}
+.wikicontent{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:200px}
+.wikicontent.prose{max-width:900px}
+.wikicontent h1,.wikicontent h2,.wikicontent h3,.wikicontent h4,.wikicontent h5,.wikicontent h6{margin:.8em 0 .3em;line-height:1.25;scroll-margin-top:80px}
+.wikicontent h4,.wikicontent h5,.wikicontent h6{font-size:1em}
+.wikicontent h1:first-child,.wikicontent h2:first-child,.wikicontent h3:first-child{margin-top:0}
+.wikicontent p{margin:.5em 0}
+.wikicontent ul,.wikicontent ol{margin:.4em 0;padding-left:22px}
+.wikicontent li{margin:.15em 0}
+.wikicontent table{border-collapse:collapse;margin:.6em 0;width:100%;font-size:13px}
+.wikicontent th,.wikicontent td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.wikicontent th{background:var(--bg)}
+.wikicontent code{background:var(--bg);border-radius:4px;padding:1px 5px;font-size:.92em}
+.wikicontent hr{border:none;border-top:1px solid var(--line);margin:.8em 0}
+.wikicontent blockquote{margin:.6em 0;padding:.2em 12px;border-left:3px solid var(--line);color:var(--ink-dim)}
+.wikicontent a.wikilink{color:var(--accent);cursor:pointer;text-decoration:underline}
+.wikicontent .flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:color-mix(in srgb,var(--accent) 28%,transparent)}100%{background:transparent}}
+.wikititle{font-size:19px;margin:0 0 2px}
+.wikigroupname{font-size:12px;color:var(--ink-dim);margin:0 0 12px}
+.wikimeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wikiempty{color:var(--ink-dim);font-size:13px}
+.xlsxtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.xlsxtools input{flex:1 1 180px;max-width:320px}
+.xlsxtablewrap{overflow-x:auto}
+.xlsxtablewrap table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12.5px}
+.xlsxtablewrap th,.xlsxtablewrap td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:pre-wrap;vertical-align:top;max-width:460px}
+.xlsxtablewrap thead th{background:var(--bg);position:sticky;top:0}
+.xlsxtablewrap tr.sec td{background:var(--bg);font-weight:700;color:var(--accent)}
+
+@media(max-width:560px){
+  #sheetControls{flex:1 1 100%}
+  #charSelect{max-width:none;flex:1 1 auto}
+}
+@media(max-width:480px){
+  body{font-size:15.5px}
+  .wrap{padding:10px}
+  header h1{font-size:15px}
+  button,.tabbtn,.tab{min-height:34px}
+  .seg button{min-height:34px;padding:5px 9px}
+  .x{min-width:32px;min-height:32px;font-size:19px}
+  .pip{width:28px;height:28px}
+  .row input.w-sm{width:58px}
+  .skill .nm{flex-basis:100%}
+  .doms{flex:1 1 100%;grid-template-columns:repeat(3,1fr)}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎲 Arkaden</h1>
+    <div class="tabbar">
+      <button type="button" class="tabbtn on" id="tabSheet">Charakterbögen</button>
+      <button type="button" class="tabbtn" id="tabWiki">Regelwerk</button>
+    </div>
+    <div id="sheetControls">
+      <select id="charSelect" aria-label="Figur wählen"></select>
+      <button class="small" id="newChar">+ Neu</button>
+    </div>
+  </header>
+  <div id="app"></div>
+  <div id="wikiApp" style="display:none"></div>
+</div>
+<div class="savebar"><div class="pill" id="saveState">lädt…</div></div>
+<dialog id="libDialog"><div id="libBody"></div></dialog>
+<script>
+/* ============================================================
+   Arkaden — Kernlogik
+   Alle Regelzahlen stehen hier an EINER Stelle, jeweils mit dem Verweis auf
+   die Vault-Notiz, aus der sie stammen. Ändert sich eine Regel, ändert man
+   sie hier (oder überschreibt den Wert im Bogen von Hand).
+   ============================================================ */
+
+/* ---- Würfel & Skills (Werte auf dem Charakterbogen / Charaktererstellung) ---- */
+const DICE = [4, 6, 8, 10, 12];          // Skillwert 0..4  ->  d4..d12
+const MAX_SKILL = 4;
+const START_SKILL_POINTS = 16;           // Charaktererstellung: "16 Skillpunkte"
+const DOMAIN_DIVISOR = 10;               // Domäne = Skillpunkte der Domäne / 10 (abgerundet)
+const skillCost = v => v * (v + 1) / 2;  // d6=1, d8=+2, d10=+3, d12=+4  -> insgesamt 10
+const dieName = v => "d" + DICE[Math.max(0, Math.min(MAX_SKILL, v | 0))];
+
+const DOMAINS = [
+  { k: "koerper", name: "Körper", color: "var(--c-koerper)" },
+  { k: "mental",  name: "Mental", color: "var(--c-mental)" },
+  { k: "sozial",  name: "Sozial", color: "var(--c-sozial)" },
+];
+const DOMAIN_NAME = { koerper: "Körperlich", mental: "Mental", sozial: "Sozial", arkana: "Arkana" };
+
+// short = Beschriftung im Netzdiagramm
+const SKILLS = [
+  { k: "athletik", dom: "koerper", name: "Athletik", short: "Athletik", desc: "Renne, klettere, werfe und springe besser." },
+  { k: "gewandtheit", dom: "koerper", name: "Gewandtheit", short: "Gewandth.", desc: "Verstecke dich in den Schatten und schleich dich an." },
+  { k: "hand_auge", dom: "koerper", name: "Hand-Auge-Koordination", short: "Hand-Auge", desc: "Nützlich für alles, was eine ruhige Hand benötigt, wie Schießen." },
+  { k: "koerperbeherrschung", dom: "koerper", name: "Körperbeherrschung", short: "Körperb.", desc: "Kontrolliere die Bewegung deiner Gliedmaßen, steigere deine Fingerfertigkeit." },
+  { k: "reflex", dom: "koerper", name: "Reflex", short: "Reflex", desc: "Reagiere schnell auf deine Umwelt." },
+  { k: "staerke", dom: "koerper", name: "Stärke", short: "Stärke", desc: "Breche Dinge auf, forme deine Umgebung mit Gewalt, trage mehr Gegenstände." },
+  { k: "toleranz", dom: "koerper", name: "Toleranz", short: "Toleranz", desc: "Halte mehr aus - Schmerzen, Stress, mentale Belastung." },
+
+  { k: "aufmerksamkeit", dom: "mental", name: "Aufmerksamkeit", short: "Aufmerks.", desc: "Erkenne Interessantes und Verborgenes in deiner Umgebung." },
+  { k: "okkultismus", dom: "mental", name: "Okkultismus", short: "Okkult.", desc: "Lerne die Wege der Magie und des Mystizismus." },
+  { k: "geisteswissenschaften", dom: "mental", name: "Geisteswissenschaften", short: "Geisteswiss.", desc: "Wissen in den Geisteswissenschaften, wie Geschichte, Politik, sogar Strategie." },
+  { k: "technik", dom: "mental", name: "Technik", short: "Technik", desc: "Baue und repariere Gegenstände." },
+  { k: "recherche", dom: "mental", name: "Recherche", short: "Recherche", desc: "Finde bestimmte Informationen in großen Sammlungen an Informationen." },
+  { k: "naturwissenschaften", dom: "mental", name: "Naturwissenschaften", short: "Naturwiss.", desc: "Wissen über die Naturwissenschaften, wie Physik, Chemie, Geologie." },
+  { k: "wildnis", dom: "mental", name: "Wildnis", short: "Wildnis", desc: "Finde dich in der Wildnis zurecht, finde und analysiere die Spuren von Wildtieren." },
+
+  { k: "autoritaet", dom: "sozial", name: "Autorität", short: "Autorität", desc: "Zeige deine Dominanz gegenüber anderen und zwänge ihnen deinen Willen auf." },
+  { k: "konzeptualisierung", dom: "sozial", name: "Konzeptualisierung", short: "Konzept.", desc: "Verstehe Kreativität, sehe die Kunst in der Welt." },
+  { k: "untersuchen", dom: "sozial", name: "Untersuchen", short: "Untersuch.", desc: "Finde, verstehe und interpretiere die Spuren von Personen." },
+  { k: "drama", dom: "sozial", name: "Drama", short: "Drama", desc: "Lüge und lerne Lügen zu erkennen. Spiele anderen ein Bild von dir vor." },
+  { k: "tierhaltung", dom: "sozial", name: "Tierhaltung", short: "Tierhalt.", desc: "Lerne mit Tieren umzugehen, sie zu reiten und ihre Verhaltensweisen zu verstehen." },
+  { k: "zwielicht", dom: "sozial", name: "Zwielicht", short: "Zwielicht", desc: "Bedrohe andere glaubhaft, erkenne bloße Drohung von echter Gefahr zu unterscheiden." },
+  { k: "charisma", dom: "sozial", name: "Charisma", short: "Charisma", desc: "Webe in normal klingende Sätze Suggestionen ein, versuche anderen sympathisch zu sein." },
+];
+const SKILL_BY_KEY = Object.fromEntries(SKILLS.map(s => [s.k, s]));
+
+/* ---- Arkane Archetypen (Extraregeln/Arkane Archetypen) ---- */
+const ARCHETYPES = {
+  "":         { name: "— Art wählen —", start: 0, text: "" },
+  caster:     { name: "Caster", start: 2,
+                text: "Wirkt Magie mit dem Willen. Legt einen eigenen arkanen Skill fest (mental oder sozial). Bei der Erstellung hat er 2 Punkte für Mächte (eine Macht kostet so viele Punkte wie ihr Rang: also eine Rang 2 oder zwei Rang 1)." },
+  techniker:  { name: "Techniker", start: 2,
+                text: "Wirkt Magie über Geräte oder Gegenstände. Der arkane Skill ist einer der mentalen Skills. Bei der Erstellung 2 Punkte für Mächte (Kosten = Rang)." },
+  planer:     { name: "Planer", start: 4,
+                text: "Wirkt nur vorbereitete Mächte und Rituale. Arkaner Skill ist ein mentaler Skill. Kauft Rezepte statt Mächte: 4 Punkte zum Start (Kosten = Rang), später wandeln sie 1 Aufstiegspunkt in 2 Punkte für Rezepte um." },
+};
+
+/* ---- Kosten beim Aufstieg (Charaktererstellung > Aufstiege) ---- */
+const ABILITY_COST = 2;                  // "mit 2 Punkten eine Fähigkeit erwerben"
+const PROFESSION_MAX = 4;
+const profLevelCost = lvl => lvl;        // "Stufe 2 kostet 2, Stufe 3 kostet 3 ..."
+/* Ein arkaner Archetyp IST eine Profession ("Arkaner Archetyp", ohne Stufen). Zu Beginn hat man genau
+   eine Profession; weitere gibt es nur, wenn die SL es erlaubt (extraProfessions). */
+const ARCANE_PROFESSION = "Arkaner Archetyp";
+const isArcaneName = n => nkey(n) === nkey(ARCANE_PROFESSION);
+const allProfessions = ch => [ch.profession, ...(ch.extraProfessions || [])];
+const hasArcane = ch => allProfessions(ch).some(p => isArcaneName(p.name));
+const isMysticName = n => nkey(n) === nkey("Mystische Kräfte");
+const hasMystic = ch => ch.abilities.some(a => isMysticName(a.name));          // Fähigkeit „Mystische Kräfte“: eigener Skill + Start-Cantrip
+const hasArcaneSkill = ch => archetypeOf(ch) === "caster" || hasMystic(ch);     // eigener, frei benannter arkaner Skill
+const archetypeOf = ch => (hasArcane(ch) ? ch.arcane.archetype : "");
+
+/* ---- Wohlstand: pleite, d4 ... d12 ---- */
+const WEALTH_STEPS = [0, 4, 6, 8, 10, 12];
+const wealthName = w => w ? "d" + w : "pleite";
+
+const COST_LABEL = { cantrip: "Cantrip", fokuszauber: "Fokuszauber", ritualzauber: "Ritualzauber" };
+const RANGE_LABEL = { close: "Nah", medium: "Mittel", distant: "Distanz" };
+
+/* ============================================================
+   Kleine Helfer
+   ============================================================ */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k === "html") e.innerHTML = v;
+    else if (k === "style") e.setAttribute("style", v);
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value" || k === "checked" || k === "disabled" || k === "selected") e[k] = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(3)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+function num(v) { const x = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(x) ? 0 : x; }
+function uid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function fmt(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","); }
+function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+// Obsidian-Vaults vom Mac speichern Umlaute oft zerlegt (NFD), alles im Browser
+// getippte ist zusammengesetzt (NFC) -> immer vor dem Vergleichen normalisieren.
+function nkey(s) { return String(s || "").trim().toLowerCase().normalize("NFC"); }
+
+/* ============================================================
+   Datenmodell
+   ============================================================ */
+function newChar() {
+  return {
+    v: 4,
+    meta: { name: "Neue Figur", player: "", ancestry: "", concept: "" },
+    profession: { name: "", level: 1, notes: "" },
+    extraProfessions: [],
+    skills: {},                                        // key -> 0..4 (fehlt = 0 = d4)
+    arcane: { archetype: "", skill: { name: "", domain: "mental", value: 0 }, ref: "", unleash: "" },
+    creation: { done: false, base: { skillPts: START_SKILL_POINTS, profLevel: 1 } },
+    advances: { earned: 0 },
+    abilities: [],                                     // {name, domain, level, req, cats, src, notes}
+    powers: [],                                        // {name, cost, range, rank, aspect, trapping, src, notes}
+    over: {},                                          // von Hand überschriebene Werte
+    wealth: 6,
+    pain: null, focus: null, luck: null, recoveries: 0,  // null = voll
+    wounds: [], statusEffects: [],
+    gear: [], stash: [],
+    notes: "",
+  };
+}
+
+const isObj = o => o && typeof o === "object" && !Array.isArray(o);
+
+/* Alte Bögen (Savage-Worlds-Fassung mit Attributen) in das neue Format heben.
+   Skills/Attribute/Edges/Handicaps passen nicht mehr in das System -> sie
+   landen als lesbarer Text in den Notizen, damit nichts verloren geht. */
+function migrateLegacy(old) {
+  const ch = newChar();
+  const m = old.meta || {};
+  ch.meta.name = m.name || old.name || "Übernommene Figur";
+  ch.meta.player = m.player || "";
+  ch.meta.ancestry = m.ancestry || "";
+  ch.meta.concept = m.concept || "";
+  ch.gear = (old.gear || []).map(g => ({ name: g.name || "", qty: g.qty ?? 1, weight: g.weight ?? "", notes: g.notes || "" }));
+  ch.stash = (old.stash || []).map(g => ({ name: g.name || "", qty: g.qty ?? 1, weight: g.weight ?? "", notes: g.notes || "" }));
+  ch.wounds = (old.wounds || []).map(w => ({ location: w.location || w.name || "", penalty: w.penalty || "", treated: !!(w.treated || w.bandaged) }));
+  ch.statusEffects = (old.statusEffects || old.status || []).map(s => ({ name: s.name || "", notes: s.notes || s.effect || "" }));
+  ch.powers = (old.powers || []).map(p => ({ name: p.name || "", cost: String(p.cost || "").toLowerCase(), range: "", rank: p.rank || "", aspect: "", trapping: p.trapping || "", src: "start", notes: p.notes || "" }));
+  const lines = ["### Übernommen aus dem alten Bogen", "_Diese Angaben gehören zum alten Regelsystem und wurden nicht in Skills umgerechnet._", ""];
+  if (isObj(old.attrs)) lines.push("**Attribute:** " + Object.entries(old.attrs).map(([k, a]) => k + " d" + (a.die || 4) + (a.bonus ? "+" + a.bonus : "")).join(", "));
+  if (Array.isArray(old.skills) && old.skills.length) lines.push("**Skills:** " + old.skills.filter(s => s.name).map(s => s.name + " d" + (s.die || 4)).join(", "));
+  if ((old.edges || []).length) lines.push("**Edges:** " + old.edges.map(e => e.name).filter(Boolean).join(", "));
+  if ((old.handicaps || []).length) lines.push("**Handicaps:** " + old.handicaps.map(e => e.name || e.notes).filter(Boolean).join(", "));
+  ch.notes = (old.notes ? old.notes + "\n\n---\n\n" : "") + lines.join("\n");
+  return ch;
+}
+
+/* Macht jeden Stand vollständig und typsicher; idempotent. */
+function normalizeChar(ch) {
+  if (!isObj(ch)) return newChar();
+  if (ch.v !== 4) {
+    ch = migrateLegacy(ch);
+  }
+  const d = newChar();
+  for (const k of Object.keys(d)) if (ch[k] == null) ch[k] = d[k];
+  for (const k of ["meta", "profession", "arcane", "creation", "advances", "over", "skills"]) if (!isObj(ch[k])) ch[k] = d[k];
+  for (const k of Object.keys(d.meta)) if (ch.meta[k] == null) ch.meta[k] = d.meta[k];
+  ch.profession.level = clamp(parseInt(ch.profession.level) || 1, 1, PROFESSION_MAX);
+  if (ch.profession.name == null) ch.profession.name = "";
+  if (ch.profession.notes == null) ch.profession.notes = "";
+  if (ch.skills.ausdauer != null) { if (ch.skills.athletik == null) ch.skills.athletik = ch.skills.ausdauer; delete ch.skills.ausdauer; }   // Umbenennung Ausdauer -> Athletik
+  for (const s of SKILLS) ch.skills[s.k] = clamp(parseInt(ch.skills[s.k]) || 0, 0, MAX_SKILL);
+  if (!(ch.arcane.archetype in ARCHETYPES)) ch.arcane.archetype = "";
+  if (!Array.isArray(ch.extraProfessions)) ch.extraProfessions = [];
+  ch.extraProfessions = ch.extraProfessions.filter(isObj).map(p => ({ name: p.name == null ? "" : String(p.name), level: clamp(parseInt(p.level) || 1, 1, PROFESSION_MAX), notes: p.notes == null ? "" : String(p.notes) }));
+  // Alte Figuren: wer einen Archetyp gewählt hatte, bekommt dafür die Profession "Arkaner Archetyp"
+  if (ch.arcane.archetype && !hasArcane(ch)) {
+    if (!ch.profession.name) ch.profession.name = ARCANE_PROFESSION;
+    else ch.extraProfessions.push({ name: ARCANE_PROFESSION, level: 1, notes: "" });
+  }
+  allProfessions(ch).forEach(p => { if (isArcaneName(p.name)) p.level = 1; });
+  if (!isObj(ch.arcane.skill)) ch.arcane.skill = { name: "", domain: "mental", value: 0 };
+  ch.arcane.skill.value = clamp(parseInt(ch.arcane.skill.value) || 0, 0, MAX_SKILL);
+  if (!["mental", "sozial"].includes(ch.arcane.skill.domain)) ch.arcane.skill.domain = "mental";
+  if (ch.arcane.ref == null || (ch.arcane.ref && SKILL_BY_KEY[ch.arcane.ref]?.dom !== "mental")) ch.arcane.ref = "";
+  if (ch.arcane.unleash == null) ch.arcane.unleash = "";
+  if (!isObj(ch.creation.base)) ch.creation.base = { skillPts: START_SKILL_POINTS, profLevel: 1 };
+  ch.creation.done = !!ch.creation.done;
+  ch.advances.earned = Math.max(0, parseInt(ch.advances.earned) || 0);
+  for (const k of ["abilities", "powers", "wounds", "statusEffects", "gear", "stash"]) if (!Array.isArray(ch[k])) ch[k] = [];
+  ch.abilities.forEach(a => { a.fold = !!a.fold; if (a.src !== "start" && a.src !== "kauf" && a.src !== "volk") a.src = "start"; if (a.notes == null) a.notes = ""; if (a.name == null) a.name = ""; });
+  ch.powers.forEach(p => { p.fold = !!p.fold; if (p.src !== "start" && p.src !== "kauf") p.src = "start"; for (const k of ["notes", "aspect", "trapping", "rank", "range"]) if (p[k] == null) p[k] = ""; p.cost = String(p.cost || "").toLowerCase(); if (p.name == null) p.name = "";
+    // weitere Aspekte: jeder zusätzlich erworbene Aspekt zählt wie ein erneuter Erwerb der Macht (Kosten = Rang)
+    p.more = (Array.isArray(p.more) ? p.more : []).filter(isObj).map(m => ({ name: m.name == null ? "" : String(m.name), src: m.src === "kauf" ? "kauf" : "start" })); });
+  ch.wounds.forEach(w => { if (w.location == null) w.location = ""; if (w.penalty == null) w.penalty = ""; w.treated = !!w.treated; });
+  ch.statusEffects.forEach(s => { if (s.name == null) s.name = ""; if (s.notes == null) s.notes = ""; });
+  for (const g of [...ch.gear, ...ch.stash]) {
+    if (g.qty == null || g.qty === "") g.qty = 1;
+    if (g.weight == null) g.weight = "";
+    if (g.notes == null) g.notes = "";
+    if (g.name == null) g.name = "";
+  }
+  ch.gear.forEach(g => { g.worn = !!g.worn; });
+  if (!WEALTH_STEPS.includes(ch.wealth)) ch.wealth = 6;
+  ch.recoveries = Math.max(0, parseInt(ch.recoveries) || 0);
+  // Veraltete Zähler (Beute/Komponenten/Materialien/Pace) gibt es nicht mehr; Altdaten verwerfen
+  for (const k of ["loot", "components", "materials", "pace"]) delete ch[k];
+  if (ch.notes == null) ch.notes = "";
+  return ch;
+}
+
+/* ============================================================
+   Regeln: Skills, Domänen, abgeleitete Werte
+   ============================================================ */
+function skillValue(ch, key) { return ch.skills[key] | 0; }
+
+// Alle Skills inkl. des selbst benannten arkanen Skills der Caster
+function skillEntries(ch) {
+  const list = SKILLS.map(s => ({ ...s, value: skillValue(ch, s.k), custom: false }));
+  if (hasArcaneSkill(ch)) {
+    const a = ch.arcane.skill;
+    list.push({ k: "_arcane", dom: a.domain, name: a.name || "Arkaner Skill", short: (a.name || "Arkana").slice(0, 10),
+      desc: "Dein arkaner Skill (selbst benannt).", value: a.value | 0, custom: true });
+  }
+  return list;
+}
+
+function domainStats(ch) {
+  const out = {};
+  for (const d of DOMAINS) out[d.k] = { pts: 0, val: 0 };
+  for (const s of skillEntries(ch)) out[s.dom].pts += skillCost(s.value);
+  for (const d of DOMAINS) out[d.k].val = Math.floor(out[d.k].pts / DOMAIN_DIVISOR);
+  return out;
+}
+function totalSkillPoints(ch) { const d = domainStats(ch); return DOMAINS.reduce((a, x) => a + d[x.k].pts, 0); }
+
+/* Gewicht: Summe aller Gegenstände (Gewicht × Anzahl). Komponenten, Materialien
+   und Beute trägt man als normale Gegenstände (Gewicht 1) im Inventar. */
+function carriedWeight(ch) {
+  let items = 0;
+  for (const g of ch.gear) items += num(g.weight) * num(g.qty === "" ? 1 : g.qty);
+  return items;
+}
+function wornArmor(ch) {
+  let armor = 0, restr = 0;
+  for (const g of ch.gear) if (g.worn) { armor += (g.armor | 0); restr += (g.restriction | 0); }
+  return { armor, restr };
+}
+
+/* Abgeleitete Werte. "calc" ist die Formel aus dem Regelwerk; ch.over[key]
+   überschreibt sie von Hand (z. B. wenn eine Fähigkeit etwas ändert). */
+const DERIVED = [
+  { key: "belastung", label: "Belastungsgrenze", formula: "4 + Stufe Stärke", calc: ch => 4 + skillValue(ch, "staerke") },
+  { key: "fokusMax", label: "Fokus", formula: "1 + Mental", calc: ch => 1 + domainStats(ch).mental.val },
+  { key: "luckMax", label: "Glück", formula: "1 + Sozial", calc: ch => 1 + domainStats(ch).sozial.val },
+  { key: "ruestung", label: "Rüstungswert", formula: "getragene Rüstung", calc: ch => wornArmor(ch).armor },
+  { key: "wundschwelle", label: "Wundschwelle", formula: "6 + Rüstung", calc: ch => 6 + valOf(ch, "ruestung") },
+  { key: "schmerzgrenze", label: "Schmerzgrenze", formula: "Körper×10 + Stufe Toleranz + Rüstung (mind. 6)",
+    calc: ch => Math.max(6, domainStats(ch).koerper.val * 10 + skillValue(ch, "toleranz") + valOf(ch, "ruestung")) },
+  { key: "runde", label: "Zeit pro Runde", formula: "10 s − Einschränkung", calc: ch => 10 - wornArmor(ch).restr, unit: " s" },
+  { key: "erholungen", label: "Erholungen pro Tag", formula: "3", calc: () => 3 },
+];
+const DERIVED_BY_KEY = Object.fromEntries(DERIVED.map(d => [d.key, d]));
+function valOf(ch, key) {
+  const o = ch.over[key];
+  if (o != null && o !== "") return num(o);
+  return DERIVED_BY_KEY[key].calc(ch);
+}
+
+// "Aktueller Wert" mit null = voll
+function current(ch, field, maxKey) {
+  const max = Math.max(0, Math.floor(valOf(ch, maxKey)));
+  return { cur: ch[field] == null ? max : clamp(ch[field] | 0, 0, max), max };
+}
+
+/* ============================================================
+   Fähigkeiten: Voraussetzungen (Charaktererstellung > Fähigkeiten)
+   ============================================================ */
+// Domäne des arkanen Skills: Caster stellen sie selbst ein (mental oder sozial), Techniker und Planer nutzen einen mentalen Skill
+function arcaneDomain(ch) { return hasArcaneSkill(ch) && ch.arcane.skill.domain === "sozial" ? "sozial" : "mental"; }
+function abilityReq(ch, a) {
+  // -> {ok, exception, text}
+  // Menschen bekommen eine Fähigkeit geschenkt (Domänenanforderung höchstens 1), deren Anforderung sie ignorieren
+  if (a.src === "volk") return a.level > 1 ? { ok: false, exception: false, text: "Volks-Fähigkeit: Domänenanforderung höchstens 1" } : { ok: true, exception: false, text: "" };
+  // Mystische Fähigkeiten haben keine Domäne und keine Anforderungen
+  if (!a.domain || !a.level) return { ok: true, exception: false, text: "" };
+  let dom = a.domain;
+  if (dom === "arkana") {
+    // Arkane Fähigkeiten haben Stufen; welche Domäne sie brauchen, hängt vom arkanen Skill ab (mental oder sozial)
+    if (!archetypeOf(ch)) return { ok: false, exception: false, text: "Benötigt einen arkanen Archetyp." };
+    dom = arcaneDomain(ch);
+  }
+  const have = domainStats(ch)[dom].val;
+  if (have >= a.level) return { ok: true, exception: false, text: "" };
+  return { ok: false, exception: false, text: DOMAIN_NAME[dom] + " " + a.level + " nötig" + (a.domain === "arkana" ? " (Domäne deines arkanen Skills)" : "") + ", du hast " + have };
+}
+function volkCount(ch) { return ch.abilities.filter(a => a.src === "volk").length; }
+
+/* ============================================================
+   Punkte-Buchhaltung
+   Erstellung: 16 Skillpunkte, Fähigkeiten/Mächte der Startausstattung gratis.
+   Danach (nach "Erstellung abschließen"): Aufstiegspunkte werden ausgegeben für
+   Skill-Steigerungen, Fähigkeiten (2), Mächte (Kosten = Rang; Planer: 1 Punkt = 2 Machtpunkte)
+   und Professionsstufen (Stufe n kostet n).
+   ============================================================ */
+// Alle Erwerbe einer Macht: die Macht selbst (mit ihrem ersten Aspekt) und jeder weitere Aspekt; je Erwerb Kosten = Rang
+function powerPurchases(p) {
+  return [{ label: p.aspect || "", src: p.src, cost: powerRank(p), first: true }, ...(p.more || []).map(m => ({ label: m.name, src: m.src, cost: powerRank(p), first: false }))];
+}
+function powerRank(p) { return Math.max(1, parseInt(p.rank) || 1); }   // "3-Veteran" -> 3
+// Nach der Erstellung: Kosten = Rang. Planer wandeln 1 Aufstiegspunkt in 2 Machtpunkte um (Restpunkt bleibt erhalten).
+function accounting(ch) {
+  const arch = ARCHETYPES[archetypeOf(ch)];
+  const skillPts = totalSkillPoints(ch);
+  const res = { arch, skillPts, creation: !ch.creation.done };
+  if (!ch.creation.done) {
+    res.skillLeft = START_SKILL_POINTS - skillPts;
+    res.powerStart = arch.start + (hasMystic(ch) ? 1 : 0);      // Mystische Kräfte: ein Cantrip Rang 1 zum Start
+    res.powerUsed = ch.powers.reduce((s, p) => s + powerPurchases(p).reduce((t, x) => t + x.cost, 0), 0);
+    return res;
+  }
+  const b = ch.creation.base;
+  res.skillAdv = Math.max(0, skillPts - b.skillPts);
+  res.abilityPts = ABILITY_COST * ch.abilities.filter(a => a.src === "kauf").length;
+  res.powerLines = ch.powers.map(p => ({ name: p.name, buys: powerPurchases(p).filter(x => x.src === "kauf") })).filter(l => l.buys.length);
+  const powerSum = res.powerLines.reduce((s, l) => s + l.buys.reduce((t, x) => t + x.cost, 0), 0);   // Kosten = Rang je Erwerb
+  res.powerPts = archetypeOf(ch) === "planer" ? Math.ceil(powerSum / 2) : powerSum;               // Planer: 1 Aufstiegspunkt = 2 Machtpunkte
+  res.profPts = 0;
+  if (!isArcaneName(ch.profession.name)) for (let l = (b.profLevel | 0) + 1; l <= ch.profession.level; l++) res.profPts += profLevelCost(l);
+  for (const p of ch.extraProfessions) if (!isArcaneName(p.name)) for (let l = 2; l <= p.level; l++) res.profPts += profLevelCost(l);   // die erste Stufe einer weiteren Profession gewährt die SL
+  res.spent = res.skillAdv + res.abilityPts + res.powerPts + res.profPts;
+  res.earned = ch.advances.earned;
+  res.left = res.earned - res.spent;
+  return res;
+}
+
+/* ============================================================
+   Backend für die statische Version (GitHub Pages): kein Server.
+   - Regelwerk/Listen: fertige JSON-Dateien im Ordner data/
+   - Charaktere: localStorage im Browser des jeweiligen Geräts
+   ============================================================ */
+const LS_KEY = "arkaden-chars-v1";
+const BACKEND = {
+  loadErrorText: "Laden fehlgeschlagen",
+  saveErrorText: "Speichern im Browser fehlgeschlagen (Speicher voll oder gesperrt?)",
+  deleteHint: "Die Figur wird aus diesem Browser gelöscht. Wenn du keine Sicherung (Knopf „Sichern“) hast, ist sie weg.",
+  pollMs: 3000,
+  _cache: {},
+  _json(url) {
+    if (!this._cache[url]) this._cache[url] = fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }).catch(e => { delete this._cache[url]; throw e; });
+    return this._cache[url];
+  },
+  _res(obj) { return { ok: true, status: 200, json: async () => obj }; },
+  async _fetch(path) {
+    const u = new URL(path, "http://x");
+    const p = u.pathname, q = u.searchParams;
+    if (p === "/api/wiki") return this._res((await this._json("data/wiki.json")).index);
+    if (p === "/api/wiki/note") {
+      const w = await this._json("data/wiki.json");
+      return this._res(w.notes[q.get("root") + "|" + q.get("path")] || { error: "Notiz nicht gefunden." });
+    }
+    if (p === "/api/wiki/search") {
+      const w = await this._json("data/wiki.json");
+      const nf = s => (s || "").normalize("NFC").toLowerCase();
+      const needle = nf(q.get("q")).trim();
+      const items = [];
+      if (needle.length >= 3) for (const [key, n] of Object.entries(w.notes)) {
+        if (n.kind !== "md") continue;
+        const body = (n.body || "").normalize("NFC"), i = body.toLowerCase().indexOf(needle);
+        if (i < 0) continue;
+        let snip = body.slice(Math.max(0, i - 45), i + needle.length + 75).replace(/\n/g, " ").replace(/[#*_|>\[\]`]+/g, " ").replace(/\s+/g, " ").trim();
+        const [root, ...rest] = key.split("|");
+        items.push({ root, path: rest.join("|"), title: n.title, snippet: "…" + snip + "…" });
+        if (items.length >= 40) break;
+      }
+      return this._res({ items });
+    }
+    if (p.startsWith("/api/library/")) return this._res(await this._json("data/library-" + p.slice(13) + ".json"));
+    throw new Error("unbekannter Pfad " + p);
+  },
+  _read() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { }
+    if (!d || typeof d !== "object") d = {};
+    if (!d.characters || typeof d.characters !== "object") d.characters = {};
+    if (!Array.isArray(d.order)) d.order = Object.keys(d.characters);
+    if (!d.trash || typeof d.trash !== "object") d.trash = {};
+    return d;
+  },
+  _write(d) { localStorage.setItem(LS_KEY, JSON.stringify(d)); },
+  async loadAll() { const d = this._read(); return { characters: d.characters, order: d.order }; },
+  async save(id, payload) {
+    const d = this._read();
+    d.characters[id] = payload;
+    if (!d.order.includes(id)) d.order.push(id);
+    this._write(d);
+  },
+  async remove(id) {
+    const d = this._read();
+    if (d.characters[id]) d.trash[id + "@" + Date.now()] = d.characters[id];
+    delete d.characters[id];
+    d.order = d.order.filter(x => x !== id);
+    this._write(d);
+  },
+  async library(kind) { return (await this._fetch("/api/library/" + kind)).json(); },
+  saveBeacon(id, payload) { try { const d = this._read(); d.characters[id] = payload; this._write(d); } catch (e) { } },
+  async confirm(msg) { return confirm(msg); },
+  getLast() { try { return localStorage.getItem("arkaden-last"); } catch (e) { return null; } },
+  setLast(id) { try { localStorage.setItem("arkaden-last", id); } catch (e) { } },
+};
+
+/* ---- Sichern / Laden (Browser-Speicher kann geleert werden!) ---- */
+(function () {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+  window.addEventListener("DOMContentLoaded", () => {
+    const host = document.getElementById("sheetControls");
+    if (!host) return;
+    const file = document.createElement("input");
+    file.type = "file"; file.accept = ".json,application/json"; file.style.display = "none";
+    const mk = (t, title, fn) => { const b = document.createElement("button"); b.className = "small"; b.textContent = t; b.title = title; b.onclick = fn; return b; };
+    host.appendChild(mk("💾 Sichern", "Alle Charaktere als Datei herunterladen", () => {
+      const d = BACKEND._read();
+      const blob = new Blob([JSON.stringify({ characters: d.characters, order: d.order }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "arkaden-charaktere-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }));
+    host.appendChild(mk("📂 Laden", "Charaktere aus einer Sicherungsdatei hinzufügen", () => file.click()));
+    host.appendChild(file);
+    file.onchange = async () => {
+      const f = file.files[0]; file.value = "";
+      if (!f) return;
+      try {
+        const inc = JSON.parse(await f.text());
+        if (!inc || typeof inc.characters !== "object") throw new Error("kein Arkaden-Backup");
+        const d = BACKEND._read(); let n = 0;
+        for (const [id, c] of Object.entries(inc.characters)) {
+          let nid = id; if (d.characters[nid]) nid = id + "-" + Math.random().toString(36).slice(2, 6);
+          d.characters[nid] = c; d.order.push(nid); n++;
+        }
+        BACKEND._write(d);
+        alert(n + " Figur(en) geladen.");
+        location.reload();
+      } catch (e) { alert("Die Datei konnte nicht gelesen werden: " + e.message); }
+    };
+  });
+})();
+
+/* ============================================================
+   Markdown-Darstellung (Notizen im Bogen und im Regelwerk)
+   ============================================================ */
+/* ---------------- Markdown ---------------- */
+function unesc(s) { return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"); }
+function slug(s) {
+  return String(s).normalize("NFC").toLowerCase().replace(/<[^>]*>/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");
+}
+function noteKey(target) { return nkey(unesc(target).replace(/\.(md|xlsx|base)$/i, "")); }
+
+function inlineMD(s, resolveLink) {
+  s = s.replace(/\[\[([^\]|#]*)(?:#([^\]|]*))?(?:\|([^\]]+))?\]\]/g, (m, target, anchor, label) => {
+    const t = unesc(target).trim();
+    const display = unesc((label || (t + (anchor && !t ? anchor : ""))).trim() || unesc(anchor || ""));
+    const hit = resolveLink(t);
+    if (hit) return '<a href="#" class="wikilink" data-target="' + escapeHtml(noteKey(t)) + '"' + (anchor ? ' data-anchor="' + escapeHtml(slug(unesc(anchor))) + '"' : "") + ">" + escapeHtml(display) + "</a>";
+    return escapeHtml(display);
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+  s = s.replace(/(^|[^_\w])_([^_\n]+)_(?![_\w])/g, "$1<em>$2</em>");
+  s = s.replace(/~~([^~]+)~~/g, "<s>$1</s>");
+  s = s.replace(/==([^=]+)==/g, "<mark>$1</mark>");
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  return s;
+}
+
+const LI_RE = /^(\s*)([-*+]|\d+\.)\s+(.*)$/;
+function indentOf(ws) { return ws.replace(/\t/g, "    ").length; }
+
+function renderMD(raw, resolveLink) {
+  const lines = escapeHtml(raw || "").replace(/&lt;br\s*\/?&gt;/gi, "<br>").split("\n");
+  const inl = t => inlineMD(t, resolveLink);
+  const isRow = l => { const t = l.trim(); return t.length > 1 && t.startsWith("|") && t.endsWith("|"); };
+  const isSep = l => { const t = l.trim(); return t.length > 0 && /^[-:|\s]+$/.test(t) && t.includes("-"); };
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  let html = "", i = 0, para = [];
+  const flush = () => { if (para.length) { html += "<p>" + inl(para.join("<br>")) + "</p>"; para = []; } };
+
+  while (i < lines.length) {
+    const line = lines[i];
+    let m;
+    if ((m = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+      flush(); const lv = m[1].length;
+      html += "<h" + lv + ' data-slug="' + escapeHtml(slug(unesc(m[2]))) + '">' + inl(m[2]) + "</h" + lv + ">"; i++; continue;
+    }
+    if (isRow(line) && i + 1 < lines.length && isSep(lines[i + 1])) {
+      flush();
+      const head = cells(line); let j = i + 2; const rows = [];
+      while (j < lines.length && isRow(lines[j])) { rows.push(cells(lines[j])); j++; }
+      html += "<table><thead><tr>" + head.map(c => "<th>" + inl(c) + "</th>").join("") + "</tr></thead><tbody>" +
+        rows.map(r => "<tr>" + r.map(c => "<td>" + inl(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+      i = j; continue;
+    }
+    if (LI_RE.test(line)) {
+      flush();
+      const stack = []; let out = "";
+      while (i < lines.length && (m = lines[i].match(LI_RE))) {
+        const ind = indentOf(m[1]), tag = /\d/.test(m[2]) ? "ol" : "ul";
+        while (stack.length && ind < stack[stack.length - 1].ind) { out += "</li></" + stack.pop().tag + ">"; }
+        if (!stack.length || ind > stack[stack.length - 1].ind) { out += "<" + tag + "><li>"; stack.push({ ind, tag }); }
+        else if (stack[stack.length - 1].tag !== tag) { out += "</li></" + stack[stack.length - 1].tag + "><" + tag + "><li>"; stack[stack.length - 1].tag = tag; }
+        else out += "</li><li>";
+        out += inl(m[3]); i++;
+      }
+      while (stack.length) out += "</li></" + stack.pop().tag + ">";
+      html += out; continue;
+    }
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { flush(); html += "<hr>"; i++; continue; }
+    if (/^\s*&gt;/.test(line)) {
+      flush(); const q = [];
+      while (i < lines.length && /^\s*&gt;/.test(lines[i])) { q.push(lines[i].replace(/^\s*&gt;\s?/, "")); i++; }
+      html += "<blockquote>" + inl(q.join("<br>")) + "</blockquote>"; continue;
+    }
+    if (line.trim() === "") { flush(); i++; continue; }
+    para.push(line); i++;
+  }
+  flush();
+  return html || "<p class='wikiempty'>(leer)</p>";
+}
+
+
+/* ============================================================
+   Zustand, Laden, Speichern
+   Jede Änderung speichert NUR den gerade offenen Charakter über BACKEND.save
+   (Web: /api/character/<id>, Obsidian-Plugin: eine Notiz pro Figur). Es wird
+   immer nur dieser eine Eintrag ersetzt. So können zwei Leute, die gleichzeitig an verschiedenen
+   Charakteren schreiben, einander nie überschreiben. (Bearbeiten zwei Geräte
+   GLEICHZEITIG denselben Charakter, gewinnt der zuletzt gesendete Stand.)
+   ============================================================ */
+let DATA = { characters: {}, order: [] };
+let curId = null;
+let mode = "sheet";
+let dirty = false, saving = false, saveTimer = null, saveTarget = null;
+let lastError = false;
+
+const saveStateEl = () => document.getElementById("saveState");
+function setSaveState(t) { saveStateEl().textContent = t; }
+function flashSaveState(msg, ms = 2400) {
+  const el = saveStateEl(), prev = el.textContent;
+  el.textContent = msg;
+  setTimeout(() => { if (el.textContent === msg) el.textContent = prev; }, ms);
+}
+
+async function loadData() {
+  try {
+    DATA = await BACKEND.loadAll();
+    if (!DATA || !DATA.characters) DATA = { characters: {}, order: [] };
+    DATA.order = DATA.order.filter(id => DATA.characters[id]);
+    Object.keys(DATA.characters).forEach(id => { DATA.characters[id] = normalizeChar(DATA.characters[id]); });
+    const last = BACKEND.getLast && BACKEND.getLast();
+    curId = (last && DATA.characters[last]) ? last : (DATA.order[0] || null);
+    setSaveState("geladen");
+  } catch (e) {
+    setSaveState(BACKEND.loadErrorText || "Laden fehlgeschlagen");
+  }
+  renderSelect();
+  renderApp();
+}
+
+/* Holt alle paar Sekunden den Stand vom Server und übernimmt ihn für jeden
+   Charakter EINZELN — außer für den gerade bearbeiteten, solange der noch
+   ungespeicherte Änderungen hat. */
+let pollBusy = false;
+async function pollNow() {
+  if (document.hidden || pollBusy) return;
+  pollBusy = true;
+  try {
+    const fresh = await BACKEND.loadAll();
+    const fchars = fresh.characters || {};
+    let changed = false;
+    // Solange ein Feld den Fokus hat (oder ein Dialog offen ist), zeigen die
+    // Eingabefelder noch auf das alte Objekt des offenen Charakters. Ihn jetzt
+    // auszutauschen würde die nächste Eingabe ins Leere schreiben.
+    const el0 = document.activeElement;
+    const typing = !!(el0 && ["INPUT", "TEXTAREA", "SELECT"].includes(el0.tagName) && el0.closest("#app")) || document.getElementById("libDialog").open;
+    const forder = (fresh.order || []).filter(id => fchars[id]);
+    if (JSON.stringify(forder) !== JSON.stringify(DATA.order)) { DATA.order = forder; changed = true; }
+    for (const id of Object.keys(DATA.characters)) {
+      if (!fchars[id] && !(id === curId && (dirty || typing))) { delete DATA.characters[id]; changed = true; }
+    }
+    for (const id of Object.keys(fchars)) {
+      if (id === curId && (dirty || saving || typing)) continue;           // eigene laufende Bearbeitung gewinnt
+      const f = normalizeChar(fchars[id]);
+      if (JSON.stringify(f) !== JSON.stringify(DATA.characters[id] || null)) { DATA.characters[id] = f; changed = true; }
+    }
+    if (lastError) { lastError = false; setSaveState("verbunden"); }
+    if (!changed) return;
+    if (!DATA.order.includes(curId)) curId = DATA.order[0] || null;
+    renderSelect();
+    if (mode === "sheet" && !typing) render();
+  } catch (e) { /* offline: beim nächsten Tick erneut */ }
+  finally { pollBusy = false; }
+}
+const pollTimer = setInterval(pollNow, BACKEND.pollMs || 4000);
+
+function scheduleSave() {
+  if (!curId) return;
+  dirty = true;
+  saveTarget = { id: curId, payload: DATA.characters[curId] };
+  setSaveState("wird gespeichert…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 1200);
+}
+async function doSave() {
+  if (!saveTarget) return;
+  const target = saveTarget;
+  saving = true;
+  try {
+    await BACKEND.save(target.id, target.payload);
+    if (saveTarget === target) { dirty = false; saveTarget = null; }
+    lastError = false;
+    setSaveState("gespeichert");
+    renderSelect();
+  } catch (e) {
+    lastError = true;
+    setSaveState(BACKEND.saveErrorText || "Fehler beim Speichern");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 5000);            // automatisch erneut versuchen
+  }
+  saving = false;
+}
+function flushSave() { clearTimeout(saveTimer); return (dirty && saveTarget) ? doSave() : Promise.resolve(); }
+
+// Bestmögliche Rettung ausstehender Änderungen beim Schließen des Tabs.
+const onPageHide = () => {
+  if (dirty && saveTarget && BACKEND.saveBeacon) { try { BACKEND.saveBeacon(saveTarget.id, saveTarget.payload); } catch (e) { } }
+};
+const onVisibility = () => { if (document.hidden) flushSave(); };
+window.addEventListener("pagehide", onPageHide);
+document.addEventListener("visibilitychange", onVisibility);
+function shutdown() {
+  clearInterval(pollTimer); clearTimeout(saveTimer);
+  window.removeEventListener("pagehide", onPageHide);
+  document.removeEventListener("visibilitychange", onVisibility);
+}
+
+const touch = () => scheduleSave();                    // nur speichern (beim Tippen)
+const commit = () => { scheduleSave(); render(); };    // speichern + neu zeichnen
+const CH = () => DATA.characters[curId];
+
+function renderSelect() {
+  const sel = document.getElementById("charSelect");
+  sel.innerHTML = "";
+  DATA.order.forEach(id => {
+    const c = DATA.characters[id];
+    if (!c) return;
+    const o = h("option", { value: id, text: (c.meta.name || "(unbenannt)") + (c.meta.player ? " · " + c.meta.player : "") });
+    if (id === curId) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => { flushSave(); curId = sel.value; if (BACKEND.setLast) BACKEND.setLast(curId); render(); };
+}
+
+function createCharacter() {
+  flushSave();
+  const id = uid();
+  DATA.characters[id] = newChar();
+  DATA.order.push(id);
+  curId = id;
+  if (BACKEND.setLast) BACKEND.setLast(id);
+  renderSelect(); render(); scheduleSave();
+}
+async function deleteCharacter() {
+  const ch = CH(); if (!ch) return;
+  if (!(await BACKEND.confirm("„" + (ch.meta.name || "Figur") + "“ wirklich löschen?\n\n" + (BACKEND.deleteHint || "")))) return;
+  const id = curId;
+  clearTimeout(saveTimer); dirty = false; saveTarget = null;
+  try {
+    await BACKEND.remove(id);
+  } catch (e) { flashSaveState("Löschen fehlgeschlagen"); return; }
+  delete DATA.characters[id];
+  DATA.order = DATA.order.filter(x => x !== id);
+  curId = DATA.order[0] || null;
+  renderSelect(); render();
+}
+
+/* ============================================================
+   UI-Bausteine
+   ============================================================ */
+function card(host, title, hint, extra) {
+  const c = h("div", { class: "card" }, h("h2", null, title, extra ? [h("span", { class: "sp" }), extra] : null));
+  if (hint) c.appendChild(h("div", { class: "hint", text: hint }));
+  host.appendChild(c);
+  return c;
+}
+
+// Textfeld, das beim Tippen nur speichert (kein Neuzeichnen -> Fokus bleibt)
+function field(get, set, o) {
+  o = o || {};
+  const area = o.area;
+  const e = h(area ? "textarea" : "input", { class: o.cls, placeholder: o.ph, type: area ? null : "text" });
+  if (!area && o.numeric) e.setAttribute("inputmode", "decimal");
+  e.value = get() == null ? "" : get();
+  e.addEventListener("input", () => { set(e.value); touch(); if (o.onInput) o.onInput(e.value); });
+  if (o.onChange) e.addEventListener("change", () => o.onChange(e.value));
+  return e;
+}
+
+function selectEl(options, value, onchange) {   // options: [[value,label],...]
+  const s = h("select");
+  options.forEach(([v, l]) => s.appendChild(h("option", { value: v, text: l })));
+  s.value = value;
+  s.addEventListener("change", () => onchange(s.value));
+  return s;
+}
+
+function stepper(label, value, onMinus, onPlus, minusOff, plusOff) {
+  return h("span", { class: "stepper" },
+    h("button", { type: "button", text: "−", onclick: onMinus, disabled: minusOff }),
+    h("b", { text: label }),
+    h("button", { type: "button", text: "+", onclick: onPlus, disabled: plusOff }));
+}
+
+function pipsRow(count, filled, cls, onClick) {
+  const w = h("div", { class: "pips" });
+  for (let i = 0; i < count; i++) w.appendChild(h("button", { type: "button", class: "pip " + (cls || "") + (i < filled ? " on" : ""), onclick: () => onClick(i), "aria-label": (i + 1) + "" }));
+  return w;
+}
+
+/* Klick zum Bearbeiten; angezeigt wird gerendertes Markdown */
+function notesField(host, get, set, placeholder, big) {
+  const view = h("div", { class: "entrynotes mdview" + (big ? " big" : ""), title: "Klicken zum Bearbeiten" });
+  const ta = h("textarea", { class: "notesedit" + (big ? " big" : ""), style: "display:none" });
+  const showView = () => {
+    const t = get();
+    if (t) view.innerHTML = renderMD(t, () => null); else view.textContent = placeholder || "";
+    view.style.opacity = t ? "1" : ".6";
+    view.style.display = ""; ta.style.display = "none";
+  };
+  const size = () => { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; };
+  view.addEventListener("click", () => { ta.value = get() || ""; view.style.display = "none"; ta.style.display = ""; size(); ta.focus(); });
+  ta.addEventListener("input", size);
+  ta.addEventListener("blur", () => { if (ta.value !== (get() || "")) { set(ta.value); touch(); } showView(); });
+  showView();
+  host.appendChild(h("div", null, view, ta));
+}
+
+function counter(label, hint, value, set, opts) {
+  opts = opts || {};
+  return h("div", { class: "dv" },
+    h("div", { class: "k", text: label }),
+    h("div", { class: "f", text: hint || "" }),
+    h("div", { class: "ctl" },
+      h("b", { text: opts.display ? opts.display(value) : value }),
+      h("button", { type: "button", text: "−", onclick: () => set(value - 1), disabled: value <= (opts.min ?? 0) }),
+      h("button", { type: "button", text: "+", onclick: () => set(value + 1) })));
+}
+
+/* ============================================================
+   Auswahl aus dem Vault (Dialog)
+   ============================================================ */
+function reqFromText(t) {
+  const m = String(t || "").match(/(Körperlich|Koerperlich|Mental|Sozial)\s*(\d)/i);
+  if (!m) return { domain: null, level: null };
+  return { domain: m[1].toLowerCase().startsWith("k") ? "koerper" : m[1].toLowerCase(), level: parseInt(m[2]) };
+}
+const domTag = d => ({ koerper: "k", mental: "m", sozial: "s" }[d] || "");
+
+const PICKERS = {
+  abilities: {
+    title: "Fähigkeit wählen", api: "abilities",
+    sort: (a, b) => (DOMAINS.findIndex(d => d.k === a.domain) + 9 * (a.domain === "arkana")) - (DOMAINS.findIndex(d => d.k === b.domain) + 9 * (b.domain === "arkana")) || (a.level || 0) - (b.level || 0) || a.name.localeCompare(b.name, "de"),
+    section: i => i.req || "Sonstige",
+    tags: i => [i.cats.join(" · ")],
+    desc: i => i.text,
+    toggle: { label: "Nur Fähigkeiten zeigen, deren Voraussetzung ich erfülle", test: (i, ch) => abilityReq(ch, i).ok },
+    locked: (i, ch) => !abilityReq(ch, i).ok,
+    lockedText: (i, ch) => abilityReq(ch, i).text,
+    fromLib: (i, ch) => ({ name: i.name, domain: i.domain, level: i.level, req: i.req, cats: i.cats, src: ch.creation.done ? "kauf" : "start", notes: i.text || "" }),
+    custom: [{ key: "name", label: "Name" }, { key: "req", label: "Anforderung (z. B. „Körperlich 2“, optional)" }],
+    fromCustom: (f, ch) => { const r = reqFromText(f.req); return { name: f.name, domain: r.domain, level: r.level, req: f.req || "", cats: [], src: ch.creation.done ? "kauf" : "start", notes: "" }; },
+  },
+  professions: {
+    title: "Profession wählen", api: "professions",
+    tags: i => [i.section].filter(Boolean),
+    desc: i => String(i.text || "").replace(/\*\*/g, "").replace(/^- /gm, "").replace(/\n/g, " · "),
+    fromLib: i => ({ name: i.name, notes: i.text || "" }),
+    custom: [{ key: "name", label: "Name" }],
+    fromCustom: f => ({ name: f.name, notes: "" }),
+  },
+  powers: {
+    title: "Macht wählen", api: "powers",
+    tags: i => [COST_LABEL[i.cost] || i.cost, RANGE_LABEL[i.range] || i.range, i.rank ? "Rang " + String(i.rank).replace(/^(\d).*/, "$1") : ""],
+    desc: i => i.body,
+    fromLib: (i, ch) => ({ name: i.name, cost: i.cost, range: i.range, rank: i.rank, aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: i.body || "" }),
+    custom: [{ key: "name", label: "Name" }, { key: "cost", label: "Kosten (cantrip / fokuszauber / ritualzauber)" }],
+    fromCustom: (f, ch) => ({ name: f.name, cost: (f.cost || "").toLowerCase(), range: "", rank: "", aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: "" }),
+  },
+  wounds: {
+    title: "Wunde wählen", api: "wounds",
+    tags: () => [], desc: i => i.penalty,
+    fromLib: i => ({ location: i.name, penalty: i.penalty || "", treated: false }),
+    custom: [{ key: "name", label: "Wundort / Art" }, { key: "penalty", label: "Abzug / Effekt" }],
+    fromCustom: f => ({ location: f.name, penalty: f.penalty || "", treated: false }),
+  },
+  status: {
+    title: "Status-Effekt wählen", api: "status",
+    tags: () => [], desc: i => i.effect,
+    fromLib: i => ({ name: i.name, notes: i.effect || "" }),
+    custom: [{ key: "name", label: "Name" }, { key: "effect", label: "Wirkung / Dauer" }],
+    fromCustom: f => ({ name: f.name, notes: f.effect || "" }),
+  },
+  gear: {
+    title: "Gegenstand wählen", api: "gear",
+    tab: i => i.sheet,
+    section: i => i.section,
+    tags: i => [i.kind === "armor" ? "Rüstung " + i.armor : "", i.weight ? "Gewicht " + i.weight : "", (i.stats.find(([k]) => k === "Seltenheit") || [, ""])[1]],
+    desc: i => i.stats.filter(([k]) => k !== "Preis" && k !== "Seltenheit").map(([k, v]) => k + ": " + v).join(" · "),
+    fromLib: (i, ch, target) => ({
+      name: i.name, qty: 1, weight: i.weight || "", kind: i.kind,
+      notes: i.stats.map(([k, v]) => k + ": " + v).join(" · "),
+      armor: i.armor, restriction: i.restriction, worn: i.kind === "armor" && target === "gear",
+    }),
+    custom: [{ key: "name", label: "Name" }, { key: "weight", label: "Gewicht (Inventarplätze)" }],
+    fromCustom: f => ({ name: f.name, qty: 1, weight: f.weight || "", notes: "" }),
+  },
+};
+
+let pickerSeq = 0;
+function openPicker(kind, onPick, extra) {
+  const cfg = PICKERS[kind], ch = CH();
+  const dlg = document.getElementById("libDialog"), body = document.getElementById("libBody");
+  const seq = ++pickerSeq;
+  body.innerHTML = "";
+  let items = null, errorMsg = "", tabSel = "", onlyOk = !!cfg.toggle;
+
+  const results = h("div", { id: "libResults" }, h("p", { class: "hint", text: "Lädt…" }));
+  const search = h("input", { type: "search", placeholder: "Suchen…", style: "width:100%;margin-bottom:8px" });
+  const toggleWrap = h("div"), tabWrap = h("div", { class: "tabs" });
+  const listPane = h("div", null, search, toggleWrap, tabWrap, results);
+
+  const inputs = {};
+  const customPane = h("div", { style: "display:none" });
+  cfg.custom.forEach(f => {
+    inputs[f.key] = h("input", { type: "text", style: "width:100%" });
+    customPane.appendChild(h("div", { style: "margin-bottom:8px" }, h("label", { class: "fieldlabel", text: f.label }), inputs[f.key]));
+  });
+  customPane.appendChild(h("button", {
+    class: "small primary", text: "Hinzufügen", onclick: () => {
+      const f = {}; cfg.custom.forEach(c => f[c.key] = inputs[c.key].value.trim());
+      if (!f.name) { inputs.name.focus(); return; }
+      onPick(cfg.fromCustom(f, ch)); dlg.close();
+    }
+  }));
+
+  const tList = h("button", { type: "button", class: "tab on", text: "Aus der Liste" });
+  const tCustom = h("button", { type: "button", class: "tab", text: "Eigener Eintrag" });
+  tList.onclick = () => { listPane.style.display = ""; customPane.style.display = "none"; tList.className = "tab on"; tCustom.className = "tab"; };
+  tCustom.onclick = () => { listPane.style.display = "none"; customPane.style.display = ""; tList.className = "tab"; tCustom.className = "tab on"; inputs.name.focus(); };
+
+  body.append(
+    h("div", { class: "libhead" }, h("h3", { text: cfg.title }), h("button", { type: "button", class: "x", text: "×", onclick: () => dlg.close() })),
+    h("div", { class: "tabs" }, tList, tCustom), listPane, customPane);
+
+  if (cfg.toggle) {
+    const chk = h("input", { type: "checkbox", checked: true });
+    chk.addEventListener("change", () => { onlyOk = chk.checked; draw(); });
+    toggleWrap.appendChild(h("label", { class: "ranktoggle" }, chk, cfg.toggle.label));
+  }
+
+  function draw() {
+    results.innerHTML = "";
+    if (errorMsg) { results.appendChild(h("p", { class: "hint", text: errorMsg + " — du kannst trotzdem einen eigenen Eintrag anlegen." })); return; }
+    if (!items) return;
+    const q = nkey(search.value);
+    // erst nach Namen suchen; nur wenn der Name nirgends passt, auch in den Beschreibungen
+    let list = items.filter(i => !q || nkey(i.name).includes(q));
+    if (q.length > 2 && !list.length) list = items.filter(i => nkey(cfg.desc(i) || "").includes(q));
+    if (cfg.tab && tabSel) list = list.filter(i => cfg.tab(i) === tabSel);
+    if (cfg.toggle && onlyOk) list = list.filter(i => cfg.toggle.test(i, ch));
+    if (cfg.sort) list = list.slice().sort(cfg.sort);
+    if (!list.length) {
+      results.appendChild(h("p", { class: "hint", text: items.length ? "Keine Treffer." : "Im Vault gibt es dafür noch keine Einträge — nutze „Eigener Eintrag“." }));
+      return;
+    }
+    let lastSec = null;
+    for (const item of list) {
+      if (cfg.section) {
+        const sec = cfg.section(item);
+        if (sec && sec !== lastSec) { results.appendChild(h("div", { class: "libsection", text: sec })); lastSec = sec; }
+      }
+      const locked = cfg.locked && cfg.locked(item, ch);
+      const tags = (cfg.tags(item) || []).filter(Boolean).map(t => h("span", { class: "tag " + (cfg.tab ? "" : domTag(item.domain)), text: t }));
+      if (locked) tags.push(h("span", { class: "tag warn", text: cfg.lockedText(item, ch) }));
+      const d = cfg.desc(item) || "";
+      results.appendChild(h("div", {
+        class: "libitem" + (locked ? " locked" : ""),
+        onclick: () => { onPick(cfg.fromLib(item, ch, extra)); dlg.close(); },
+      }, h("div", { class: "libitem-name", text: item.name }),
+        tags.length ? h("div", { class: "libitem-tags" }, tags) : null,
+        d ? h("div", { class: "libitem-desc", text: d.length > 200 ? d.slice(0, 200) + "…" : d }) : null));
+    }
+  }
+  search.addEventListener("input", draw);
+  dlg.showModal();
+
+  Promise.resolve(BACKEND.library(cfg.api)).then(data => {
+    if (seq !== pickerSeq) return;
+    if (data.error) errorMsg = data.error; else items = data.items || [];
+    if (cfg.tab && items) {
+      const names = [...new Set(items.map(cfg.tab))];
+      tabWrap.appendChild(h("button", { type: "button", class: "tab on", text: "Alle", onclick: e => pickTab("", e.target) }));
+      names.forEach(n => tabWrap.appendChild(h("button", { type: "button", class: "tab", text: n, onclick: e => pickTab(n, e.target) })));
+    }
+    draw();
+  }).catch(() => { if (seq === pickerSeq) { errorMsg = "Daten nicht lesbar"; draw(); } });
+
+  function pickTab(name, btn) { tabSel = name; [...tabWrap.children].forEach(b => b.classList.toggle("on", b === btn)); draw(); }
+}
+
+/* ============================================================
+   Charakterbogen
+   ============================================================ */
+function render() {
+  const app = document.getElementById("app");
+  const sc = BACKEND.scroller ? BACKEND.scroller() : document.scrollingElement, y = sc ? sc.scrollTop : 0;
+  app.innerHTML = "";
+  const ch = CH();
+  if (!ch) {
+    app.append(h("div", { class: "card" }, h("h2", { text: "Willkommen" }),
+      h("p", { text: "Noch keine Figur vorhanden." }),
+      h("button", { class: "primary", text: "Neue Figur anlegen", onclick: createCharacter })));
+    return;
+  }
+  const L = h("div"), R = h("div");
+  app.append(h("div", { class: "two" }, L, R));
+  renderIdent(L, ch);
+  renderDomains(L, ch);
+  renderSkills(L, ch);
+
+  renderCondition(R, ch);
+  renderValues(R, ch);
+  renderAbilities(R, ch);
+  renderArcana(R, ch);
+  renderWounds(R, ch);
+  renderGear(R, ch, "gear");
+  renderGear(R, ch, "stash");
+  renderNotes(R, ch);
+
+  const pw = h("div", { class: "pointswrap" }); app.append(pw);   // selten gebraucht -> ganz unten
+  renderAccounting(pw, ch);
+  if (sc) sc.scrollTop = y;
+}
+
+/* Eine Profession (idx -1 = die erste, sonst Index in extraProfessions) */
+function renderProfession(c, ch, p, idx) {
+  const extra = idx >= 0, arcane = isArcaneName(p.name);
+  const nextCost = !arcane && p.level < PROFESSION_MAX ? profLevelCost(p.level + 1) : null;
+  const kids = [
+    field(() => p.name, v => p.name = v, { ph: "z. B. Friedhofswärterin", onChange: () => commit() }),
+    h("button", { type: "button", class: "small", text: "Aus der Liste", onclick: () => openPicker("professions", it => { p.name = it.name; if (isArcaneName(it.name)) p.level = 1; if (it.notes && !p.notes) p.notes = it.notes; commit(); }) })];
+  if (!arcane) kids.push(stepper("Stufe " + p.level, p.level,
+    () => { p.level = Math.max(1, p.level - 1); commit(); },
+    () => { p.level = Math.min(PROFESSION_MAX, p.level + 1); commit(); },
+    p.level <= 1, p.level >= PROFESSION_MAX));
+  if (extra) kids.push(h("button", { type: "button", class: "x", text: "×", title: "Profession entfernen", onclick: () => { ch.extraProfessions.splice(idx, 1); commit(); } }));
+  c.appendChild(h("div", { style: "margin-top:8px" },
+    h("span", { class: "fieldlabel", text: extra ? "Weitere Profession (mit Erlaubnis der SL)" : "Profession" }),
+    h("div", { class: "row", style: "border:none;padding:0" }, ...kids),
+    h("div", { class: "hint", style: "margin:4px 0 0", text: arcane
+      ? "Arkane Archetypen haben keine Stufen. Die Art (Caster, Techniker, Planer) wählst du bei Arkana."
+      : nextCost ? "Die nächste Stufe kostet " + nextCost + " Aufstiegspunkte (Stufe n kostet n; nur der Reihe nach)." : "Höchste Stufe erreicht." })));
+  notesField(c, () => p.notes, v => p.notes = v, "Was kann deine Profession? (Klicken zum Bearbeiten)");
+}
+
+/* ---------------- Identität & Profession ---------------- */
+function renderIdent(host, ch) {
+  const c = card(host, "Identität");
+  const lf = (label, get, set, o) => h("label", { class: "f" }, h("span", { class: "fieldlabel", text: label }), field(get, set, o));
+  c.appendChild(h("div", { class: "grid g2" },
+    lf("Name", () => ch.meta.name, v => ch.meta.name = v),
+    lf("Spieler:in", () => ch.meta.player, v => ch.meta.player = v),
+    lf("Abstammung", () => ch.meta.ancestry, v => ch.meta.ancestry = v)));
+
+  renderProfession(c, ch, ch.profession, -1);
+  ch.extraProfessions.forEach((p, i) => renderProfession(c, ch, p, i));
+  if (ch.creation.done) c.appendChild(h("div", { class: "addbar" }, h("button", {
+    type: "button", class: "small", text: "+ Weitere Profession (nur mit Erlaubnis der SL)", onclick: () => { ch.extraProfessions.push({ name: "", level: 1, notes: "" }); commit(); } })));
+  else c.appendChild(h("div", { class: "hint", text: "Zu Beginn hat eine Figur genau eine Profession. Weitere gibt es später nur, wenn die SL es erlaubt." }));
+
+  c.appendChild(h("label", { class: "f", style: "display:block;margin-top:8px" },
+    h("span", { class: "fieldlabel", text: "Konzept" }),
+    field(() => ch.meta.concept, v => ch.meta.concept = v, { area: true, cls: "concept", ph: "Wer ist deine Figur? Was treibt sie an?" })));
+  c.appendChild(h("div", { style: "margin-top:10px;text-align:right" },
+    h("button", { type: "button", class: "small danger", text: "Figur löschen", onclick: deleteCharacter })));
+}
+
+/* ---------------- Domänen + Netzdiagramm ---------------- */
+function renderDomains(host, ch) {
+  const c = card(host, "Domänen", "Domäne = ausgegebene Skillpunkte der Domäne ÷ 10 (abgerundet). Sie bestimmt Belastungsgrenze, Fokus und Glück und schaltet Fähigkeiten frei.");
+  const st = domainStats(ch);
+  const doms = h("div", { class: "doms" });
+  DOMAINS.forEach(d => {
+    const s = st[d.k], into = s.pts % DOMAIN_DIVISOR;
+    doms.appendChild(h("div", { class: "dom", style: "--dc:" + d.color },
+      h("div", { class: "n", text: d.name }),
+      h("div", { class: "v", text: s.val }),
+      h("div", { class: "p", text: s.pts + " Punkte · " + (DOMAIN_DIVISOR - into) + " bis " + (s.val + 1) }),
+      h("div", { class: "bar" }, h("i", { style: "width:" + (into * 100 / DOMAIN_DIVISOR) + "%" }))));
+  });
+  c.appendChild(h("div", { class: "domwrap" }, doms, h("div", { class: "radarwrap" }, radarSVG(ch))));
+}
+
+function setSkillBy(ch, entry, v) {
+  if (entry.custom) ch.arcane.skill.value = v; else ch.skills[entry.k] = v;
+}
+
+function radarSVG(ch) {
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const svg = mk("svg", { viewBox: "0 0 440 440", class: "radar" });
+  const entries = skillEntries(ch).slice().sort((a, b) => DOMAINS.findIndex(d => d.k === a.dom) - DOMAINS.findIndex(d => d.k === b.dom));
+  const N = entries.length, CX = 220, CY = 220, R = 116, levels = DICE.length;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / N;
+  const pt = (i, lvl, r) => { const a = ang(i), rr = (r != null ? r : R * lvl / levels); return [CX + rr * Math.cos(a), CY + rr * Math.sin(a)]; };
+  const dcol = e => DOMAINS.find(d => d.k === e.dom).color;
+
+  for (let l = 1; l <= levels; l++)
+    svg.appendChild(mk("polygon", { points: entries.map((_, i) => pt(i, l).join(",")).join(" "), class: "ring" + (l === levels ? " outer" : "") }));
+  entries.forEach((e, i) => { const [x, y] = pt(i, levels); svg.appendChild(mk("line", { x1: CX, y1: CY, x2: x, y2: y, class: "spoke" })); });
+  DICE.forEach((d, idx) => { const [x, y] = pt(0, idx + 1); svg.appendChild(mk("text", { x: x + 3, y: y - 2, class: "ringlabel" }, "d" + d)); });
+
+  const shape = entries.map((e, i) => pt(i, e.value + 1));
+  svg.appendChild(mk("polygon", { points: shape.map(p => p.join(",")).join(" "), class: "shape" }));
+  entries.forEach((e, i) => {
+    svg.appendChild(mk("circle", { cx: shape[i][0], cy: shape[i][1], r: 3.6, class: "node", fill: dcol(e) }));
+    for (let v = 0; v <= MAX_SKILL; v++) {
+      const [x, y] = pt(i, v + 1);
+      const hit = mk("circle", { cx: x, cy: y, r: 8, class: "hit" });
+      hit.appendChild(mk("title", {}, e.name + " → " + dieName(v)));
+      hit.addEventListener("click", () => { setSkillBy(ch, e, v); commit(); });
+      svg.appendChild(hit);
+    }
+    // Beschriftung entlang der Speiche gedreht, damit 21 Namen nicht überlappen
+    const a = ang(i), [lx, ly] = pt(i, 0, R + 9), deg = a * 180 / Math.PI, right = Math.cos(a) >= -0.0001;
+    svg.appendChild(mk("text", {
+      x: lx, y: ly, class: "lab", fill: dcol(e), "text-anchor": right ? "start" : "end", "dominant-baseline": "middle",
+      transform: "rotate(" + (right ? deg : deg + 180) + " " + lx + " " + ly + ")",
+    }, e.short));
+  });
+  return svg;
+}
+
+/* ---------------- Skills ---------------- */
+function renderSkills(host, ch) {
+  const acc = accounting(ch), st = domainStats(ch);
+  const badge = acc.creation
+    ? h("span", { class: "badge " + (acc.skillLeft < 0 ? "warn" : acc.skillLeft === 0 ? "fine" : ""), text: acc.skillPts + " / " + START_SKILL_POINTS + " Punkte" })
+    : h("span", { class: "badge", text: acc.skillPts + " Punkte" });
+  const c = card(host, "Skills", "Jeder Skill startet auf d4. d6 kostet 1 Punkt, d8 weitere 2, d10 weitere 3, d12 weitere 4 (zusammen 10).", badge);
+
+  const entries = skillEntries(ch);
+  DOMAINS.forEach(d => {
+    const g = h("div", { class: "sgroup", style: "--dc:" + d.color });
+    g.appendChild(h("h3", null, d.name, h("span", { text: "Domäne " + st[d.k].val + " · " + st[d.k].pts + " Punkte" })));
+    entries.filter(e => e.dom === d.k).forEach(e => g.appendChild(skillRow(ch, e)));
+    c.appendChild(g);
+  });
+  if (!hasArcaneSkill(ch))
+    c.appendChild(h("div", { class: "hint", style: "margin-top:10px", text: "Caster und Figuren mit der Fähigkeit „Mystische Kräfte“ legen einen eigenen arkanen Skill fest, der hier zusätzlich auftaucht." }));
+}
+
+function skillRow(ch, e) {
+  const isRef = !e.custom && ch.arcane.ref === e.k && ["techniker", "planer"].includes(archetypeOf(ch));
+  const row = h("div", { class: "skill" + ((e.custom || isRef) ? " arc" : "") });
+  if (e.custom) {
+    const a = ch.arcane.skill;
+    row.appendChild(h("div", { class: "nm" },
+      field(() => a.name, v => a.name = v, { cls: "cname", ph: "Name deines arkanen Skills (z. B. Arkana, Glaube)" }),
+      h("div", { class: "row", style: "border:none;padding:4px 0 0;gap:6px" },
+        selectEl([["mental", "Mental"], ["sozial", "Sozial"]], a.domain, v => { a.domain = v; commit(); }),
+        h("span", { class: "hint", style: "margin:0", text: "Domäne des arkanen Skills" }))));
+  } else {
+    row.appendChild(h("div", { class: "nm" }, h("b", { text: e.name }), h("span", { text: e.desc })));
+  }
+  const seg = h("div", { class: "seg" });
+  DICE.forEach((_, v) => seg.appendChild(h("button", { type: "button", class: e.value === v ? "on" : "", text: dieName(v), title: skillCost(v) + " Punkte insgesamt", onclick: () => { setSkillBy(ch, e, v); commit(); } })));
+  row.append(seg, h("span", { class: "cost", text: skillCost(e.value) + " Pkt" }));
+  return row;
+}
+
+/* ---------------- Werte ---------------- */
+function renderValues(host, ch) {
+  const c = card(host, "Werte", "Aus den Regeln berechnet. Ein Feld überschreiben, wenn eine Fähigkeit oder die Spielleitung etwas anderes sagt; leer = automatisch.");
+  const grid = h("div", { class: "derived" });
+  DERIVED.forEach(d => {
+    const auto = d.calc(ch);
+    const inp = h("input", { class: "ovr", placeholder: String(auto), title: "Leer = automatisch (" + auto + ")", inputmode: "decimal" });
+    inp.value = ch.over[d.key] != null ? ch.over[d.key] : "";
+    inp.addEventListener("input", () => { ch.over[d.key] = inp.value.trim() === "" ? null : inp.value; touch(); });
+    inp.addEventListener("change", render);
+    grid.appendChild(h("div", { class: "dv" },
+      h("div", { class: "k", text: d.label }), h("div", { class: "f", text: d.formula }),
+      h("b", { text: fmt(valOf(ch, d.key)) + (d.unit || "") }), inp));
+  });
+  const wi = WEALTH_STEPS.indexOf(ch.wealth);
+  grid.append(
+    h("div", { class: "dv" }, h("div", { class: "k", text: "Wohlstand" }), h("div", { class: "f", text: "Start d6 · unter d4 bist du pleite" }),
+      h("div", { class: "ctl" }, h("b", { text: wealthName(ch.wealth) }),
+        h("button", { type: "button", text: "−", disabled: wi <= 0, onclick: () => { ch.wealth = WEALTH_STEPS[wi - 1]; commit(); } }),
+        h("button", { type: "button", text: "+", disabled: wi >= WEALTH_STEPS.length - 1, onclick: () => { ch.wealth = WEALTH_STEPS[wi + 1]; commit(); } }))));
+  c.appendChild(grid);
+}
+
+/* ---------------- Zustand ---------------- */
+function renderCondition(host, ch) {
+  const c = card(host, "Zustand");
+  const line = (k, ...kids) => { const l = h("div", { class: "condline" }, h("span", { class: "k", text: k }), kids); c.appendChild(l); return l; };
+
+  // Schmerzpunkte (wie Lebenspunkte: bei 0 geht man zu Boden)
+  const { cur, max } = current(ch, "pain", "schmerzgrenze");
+  const readout = h("span", { class: "badge" + (cur === 0 ? " warn" : "") });
+  const showPain = v => { readout.textContent = v + " / " + max + (v === 0 ? " · kampfunfähig" : ""); readout.className = "badge" + (v === 0 ? " warn" : ""); };
+  showPain(cur);
+  const slider = h("input", { type: "range", min: 0, max: Math.max(1, max), step: 1, value: cur });
+  slider.addEventListener("input", () => { ch.pain = parseInt(slider.value); showPain(ch.pain); touch(); });
+  slider.addEventListener("change", render);
+  const setPain = v => { ch.pain = clamp(v, 0, max); commit(); };
+  line("Schmerzpunkte", h("div", { class: "hpctl" },
+    h("button", { type: "button", text: "−", onclick: () => setPain(cur - 1) }), slider,
+    h("button", { type: "button", text: "+", onclick: () => setPain(cur + 1) })), readout);
+
+  // Wunden-Übersicht
+  const open = ch.wounds.filter(w => !w.treated);
+  const dying = ch.wounds.length >= 4 && open.length > 0;
+  line("Wunden",
+    h("span", { class: "badge" + (open.length ? " warn" : "") , text: ch.wounds.length + " gesamt · " + open.length + " unverbunden" }),
+    dying ? h("span", { class: "badge warn", text: "STERBEND" }) : null);
+  if (dying) c.appendChild(h("div", { class: "alert", text: "Sterbend: 4 schwere Wunden. Nach 6 Kampfrunden (1 Minute) ist die Figur tot — sterbend endet, sobald alle Wunden verbunden sind." }));
+  if (open.length) c.appendChild(h("ul", { class: "woundsummary" }, open.map(w => h("li", null, h("b", { text: (w.location || "?") + ": " }), w.penalty || "(kein Abzug hinterlegt)"))));
+
+  // Fokus / Glück / Erholungen
+  const f = current(ch, "focus", "fokusMax");
+  line("Fokus", f.max ? pipsRow(f.max, f.cur, "focus", i => { ch.focus = f.cur === i + 1 ? i : i + 1; commit(); }) : null,
+    h("span", { class: "hint", style: "margin:0", text: f.cur + " / " + f.max }));
+  const lk = current(ch, "luck", "luckMax");
+  line("Glück", lk.max ? pipsRow(lk.max, lk.cur, "luck", i => { ch.luck = lk.cur === i + 1 ? i : i + 1; commit(); }) : null,
+    h("span", { class: "hint", style: "margin:0", text: lk.cur + " / " + lk.max }));
+  const rmax = Math.max(0, Math.floor(valOf(ch, "erholungen"))), rleft = clamp(rmax - ch.recoveries, 0, rmax);
+  line("Erholen heute", pipsRow(rmax, rleft, "rec", i => { const left = rleft === i + 1 ? i : i + 1; ch.recoveries = rmax - left; commit(); }),
+    h("span", { class: "hint", style: "margin:0", text: rleft + " übrig" }));
+
+  c.appendChild(h("div", { class: "restbar" },
+    h("button", { type: "button", class: "small", text: "Kampf vorbei", title: "Schmerzpunkte wieder voll", onclick: () => { ch.pain = null; commit(); } }),
+    h("button", { type: "button", class: "small", text: "Lange Rast", title: "Schmerzpunkte, Fokus, Glück und Erholungen wieder voll", onclick: () => { ch.pain = null; ch.focus = null; ch.luck = null; ch.recoveries = 0; commit(); } })));
+
+  // Status-Effekte
+  c.appendChild(h("div", { class: "condline", style: "margin-top:6px;border:none" }, h("span", { class: "k", text: "Status-Effekte" })));
+  ch.statusEffects.forEach((s, idx) => c.appendChild(h("div", { class: "row" },
+    field(() => s.name, v => s.name = v, { ph: "Status (z. B. Brennen)" }),
+    field(() => s.notes, v => s.notes = v, { ph: "Wirkung / Dauer" }),
+    h("button", { class: "x", text: "×", onclick: () => { ch.statusEffects.splice(idx, 1); commit(); } }))));
+  c.appendChild(h("div", { class: "addbar", style: "margin-top:0" },
+    h("button", { class: "small", text: "+ Status (frei)", onclick: () => { ch.statusEffects.push({ name: "", notes: "" }); commit(); } }),
+    h("button", { class: "small", text: "Aus dem Vault", onclick: () => openPicker("status", it => { ch.statusEffects.push(it); commit(); }) })));
+}
+
+/* ---------------- Fähigkeiten ---------------- */
+function srcToggle(ch, entry) {
+  if (!ch.creation.done) return null;
+  return h("span", { class: "src" },
+    h("button", { type: "button", class: entry.src === "start" ? "on" : "", text: "Start", title: "Zur Startausstattung, kostet nichts", onclick: () => { entry.src = "start"; commit(); } }),
+    h("button", { type: "button", class: entry.src === "kauf" ? "on" : "", text: "Aufstieg", title: "Mit Aufstiegspunkten erworben", onclick: () => { entry.src = "kauf"; commit(); } }));
+}
+
+/* Einklappen: eingeklappte Einträge zeigen nur die Kopfzeile (Name, Tags, Knöpfe) */
+function foldBtn(entry) {
+  return h("button", { type: "button", class: "fold", text: entry.fold ? "▸" : "▾", title: entry.fold ? "Aufklappen" : "Einklappen",
+    onclick: () => { entry.fold = !entry.fold; commit(); } });
+}
+function foldAll(list) {
+  if (list.length < 2) return null;
+  const any = list.some(x => !x.fold);
+  return h("button", { type: "button", class: "small", text: any ? "Alle einklappen" : "Alle ausklappen",
+    onclick: () => { list.forEach(x => x.fold = any); commit(); } });
+}
+
+// Geschenk des Volkes (Menschen): kostenlos, Domänenanforderung höchstens 1, wird ignoriert
+function volkBtn(a) {
+  const on = a.src === "volk";
+  return h("button", { type: "button", class: "small" + (on ? " on" : ""), text: on ? "✓ Volk" : "Volk", title: "Geschenkte Fähigkeit deines Volkes (Menschen): kostenlos, Domänenanforderung höchstens 1",
+    onclick: () => { a.src = on ? "start" : "volk"; commit(); } });
+}
+
+function renderAbilities(host, ch) {
+  const c = card(host, "Fähigkeiten", "Der Domänenwert muss mindestens der Stufe der Fähigkeit entsprechen. Menschen bekommen zum Start eine Fähigkeit geschenkt (Domänenanforderung höchstens 1, die du ignorieren darfst): Markiere sie mit „Volk“. Mystische Fähigkeiten haben keine Domäne und keine Anforderungen, kommen aber immer mit einem Nachteil. Arkane Fähigkeiten brauchen ebenfalls eine Domäne; welche Domäne sie brauchen, hängt von der Domäne deines arkanen Skills ab (mental oder sozial). Nach der Erstellung kostet jede " + ABILITY_COST + " Aufstiegspunkte.");
+  if (volkCount(ch) > 1) c.appendChild(h("div", { class: "alert", text: "Nur eine Fähigkeit kann das Geschenk deines Volks sein." }));
+  ch.abilities.forEach((a, idx) => {
+    const rq = abilityReq(ch, a);
+    const e = h("div", { class: "entry" });
+    e.appendChild(h("div", { class: "head" },
+      foldBtn(a),
+      field(() => a.name, v => a.name = v, { cls: "nameinput", ph: "Fähigkeit" }),
+      a.req ? h("span", { class: "tag " + domTag(a.domain), text: a.req }) : null,
+      !rq.ok ? h("span", { class: "tag warn", text: rq.text }) : null,
+      (a.cats || []).includes("Mystisch") ? h("span", { class: "tag", title: "Keine Domäne und keine Anforderungen, aber immer mit einem Nachteil", text: "Mystisch" }) : null,
+      volkBtn(a), a.src === "volk" ? null : srcToggle(ch, a),
+      h("button", { class: "x", text: "×", onclick: () => { ch.abilities.splice(idx, 1); commit(); } })));
+    if (!a.fold) notesField(e, () => a.notes, v => a.notes = v, "Effekt, Sonderfälle …");
+    c.appendChild(e);
+  });
+  c.appendChild(h("div", { class: "addbar" },
+    h("button", { class: "small primary", text: "Aus der Liste", onclick: () => openPicker("abilities", it => { ch.abilities.push(it); commit(); }) }),
+    foldAll(ch.abilities),
+    h("button", { class: "small", text: "+ Fähigkeit (leer)", onclick: () => { ch.abilities.push({ name: "", domain: null, level: null, req: "", cats: [], src: ch.creation.done ? "kauf" : "start", notes: "" }); commit(); } })));
+}
+
+/* ---------------- Arkana ---------------- */
+// Eine Macht hat Aspekte, wenn ihre Beschreibung Überschriften (###) enthält oder schon ein Aspekt eingetragen wurde
+function hasAspects(p) { return /^#{2,6}\s+\S/m.test(p.notes || "") || !!p.aspect || !!(p.more && p.more.length); }
+
+function renderArcana(host, ch) {
+  const ar = ch.arcane, arch = ARCHETYPES[archetypeOf(ch)];
+  const planer = archetypeOf(ch) === "planer";
+  if (!hasArcane(ch) && !hasMystic(ch) && !ch.powers.length) return;      // Arkana gibt es nur mit der Profession „Arkaner Archetyp“
+  const c = card(host, "Arkana", hasArcane(ch) ? "Du hast die Profession „Arkaner Archetyp“. Wähle hier, welche der drei Arten (Extraregeln › Arkane Archetypen)." : "Du hast die Fähigkeit „Mystische Kräfte“: einen Cantrip des ersten Rangs zum Start, weitere Cantrips kaufst du mit Aufstiegspunkten.");
+  if (hasArcane(ch)) c.appendChild(h("div", { class: "row", style: "border:none;padding:0" },
+    selectEl(Object.entries(ARCHETYPES).map(([k, a]) => [k, a.name]), ar.archetype, v => { ar.archetype = v; commit(); })));
+  if (arch.text) c.appendChild(h("div", { class: "hint", style: "margin:6px 0", text: arch.text }));
+
+  if (["techniker", "planer"].includes(archetypeOf(ch))) {
+    c.appendChild(h("div", { class: "row", style: "border:none" },
+      h("span", { class: "fieldlabel", style: "margin:0", text: "Arkaner Skill (mental)" }),
+      selectEl([["", "— wählen —"], ...SKILLS.filter(s => s.dom === "mental").map(s => [s.k, s.name])], ar.ref, v => { ar.ref = v; commit(); })));
+  }
+  if (hasArcaneSkill(ch)) c.appendChild(h("div", { class: "hint", text: "Deinen arkanen Skill benennst du direkt bei den Skills (in der Domäne, die du dort einstellst)." }));
+  if (planer) c.appendChild(h("label", { class: "f" }, h("span", { class: "fieldlabel", text: "Skill, mit dem andere deine vorbereiteten Mächte entfesseln" }),
+    field(() => ar.unleash, v => ar.unleash = v, { ph: "z. B. Reflex (Tränke schnell trinken)" })));
+
+  if (!archetypeOf(ch) && !hasMystic(ch) && !ch.powers.length) return;
+  const noun = planer ? "Rezepte" : "Mächte";
+  c.appendChild(h("h2", { style: "margin-top:12px" }, noun,
+    !ch.creation.done && accounting(ch).powerStart ? (() => { const acc = accounting(ch), used = acc.powerUsed, st = acc.powerStart; return h("span", { class: "badge " + (used > st ? "warn" : used === st ? "fine" : ""), text: used + " von " + st + " Startpunkten" }); })() : null));
+  ch.powers.forEach((p, idx) => {
+    if (!p.more) p.more = [];
+    const e = h("div", { class: "entry" });
+    const castBtn = p.cost === "fokuszauber"
+      ? h("button", { class: "small", text: "Wirken (−1 Fokus)", onclick: () => { const f = current(ch, "focus", "fokusMax"); if (f.cur < 1) { flashSaveState("Nicht genug Fokus."); return; } ch.focus = f.cur - 1; commit(); } })
+      : p.cost === "ritualzauber" ? h("button", { class: "small", text: "Ritual", onclick: () => flashSaveState("Ritual: Komponenten, Zeit und dramatische Aufgabe – siehe Arkana › Rituale.") }) : null;
+    e.appendChild(h("div", { class: "head" },
+      foldBtn(p),
+      field(() => p.name, v => p.name = v, { cls: "nameinput", ph: planer ? "Rezept" : "Macht" }),
+      p.fold && (p.aspect || p.more.length) ? h("span", { class: "tag", text: [p.aspect, ...p.more.map(m => m.name)].filter(Boolean).join(", ") }) : null,
+      p.rank ? h("span", { class: "tag", text: "Rang " + powerRank(p) }) : null,
+      p.cost ? h("span", { class: "tag", text: COST_LABEL[p.cost] || p.cost }) : null,
+      p.range ? h("span", { class: "tag", text: RANGE_LABEL[p.range] || p.range }) : null,
+      castBtn, srcToggle(ch, p),
+      h("button", { class: "x", text: "×", onclick: () => { ch.powers.splice(idx, 1); commit(); } })));
+    const eb = p.fold ? h("div") : e;      // eingeklappt: Details nicht anzeigen
+    const hasAsp = hasAspects(p);
+    if (hasAsp) {
+    eb.appendChild(h("div", { class: "sub" },
+      h("label", null, h("span", { class: "fieldlabel", text: "Aspekt" }), field(() => p.aspect, v => p.aspect = v, { ph: "gewählter Aspekt" })),
+      h("label", null, h("span", { class: "fieldlabel", text: "Trapping" }), field(() => p.trapping, v => p.trapping = v, { ph: "z. B. Feuerball, Insektenschwarm" }))));
+    if (!p.more) p.more = [];
+    p.more.forEach((m, mi) => eb.appendChild(h("div", { class: "row", style: "border:none;padding:2px 0" },
+      h("span", { class: "fieldlabel", text: "Weiterer Aspekt" }),
+      field(() => m.name, v => m.name = v, { ph: "z. B. Krallen" }),
+      h("span", { class: "tag", text: "Rang " + powerRank(p) + " = " + powerRank(p) + " Pkt." }),
+      srcToggle(ch, m),
+      h("button", { class: "x", text: "×", title: "Aspekt entfernen", onclick: () => { p.more.splice(mi, 1); commit(); } }))));
+    eb.appendChild(h("div", { class: "addbar", style: "margin:2px 0" }, h("button", { type: "button", class: "small", text: "+ Weiterer Aspekt (kostet Rang " + powerRank(p) + ")",
+      title: "Die Macht ein weiteres Mal erwerben, um einen anderen Aspekt dauerhaft zu nutzen", onclick: () => { p.more.push({ name: "", src: ch.creation.done ? "kauf" : "start" }); commit(); } })));
+    } else {
+      eb.appendChild(h("div", { class: "sub" }, h("label", null, h("span", { class: "fieldlabel", text: "Trapping" }), field(() => p.trapping, v => p.trapping = v, { ph: "z. B. Feuerball, Insektenschwarm" }))));
+    }
+    notesField(eb, () => p.notes, v => p.notes = v, "Wirkung, Beschreibung …");
+    c.appendChild(e);
+  });
+  c.appendChild(h("div", { class: "addbar" },
+    h("button", { class: "small primary", text: "Aus der Liste", onclick: () => openPicker("powers", it => { ch.powers.push(it); commit(); }) }),
+    foldAll(ch.powers),
+    h("button", { class: "small", text: "+ " + (planer ? "Rezept" : "Macht") + " (leer)", onclick: () => { ch.powers.push({ name: "", cost: "", range: "", rank: "", aspect: "", more: [], trapping: "", src: ch.creation.done ? "kauf" : "start", notes: "" }); commit(); } })));
+}
+
+/* ---------------- Wunden ---------------- */
+function addWound(ch, w) {
+  if (ch.wounds.some(x => x.treated)) flashSaveState("Neue Wunde: alle verbundenen Wunden sind wieder aufgerissen.", 4000);
+  ch.wounds.forEach(x => x.treated = false);          // Kampfsystem: neue schwere Wunde reißt verbundene wieder auf
+  ch.wounds.push(w);
+  commit();
+}
+function renderWounds(host, ch) {
+  const c = card(host, "Schwere Wunden", "Je " + valOf(ch, "wundschwelle") + " Schadenspunkte in einem Angriff (6 + Rüstungswert) ergeben eine schwere Wunde. Verbunden wirkt sie schwächer. Eine neue Wunde reißt alle verbundenen wieder auf.");
+  ch.wounds.forEach((w, idx) => {
+    c.appendChild(h("div", { class: "entry" + (w.treated ? " treated" : "") },
+      h("div", { class: "head" },
+        field(() => w.location, v => w.location = v, { cls: "nameinput", ph: "Wundort / Art" }),
+        h("button", { type: "button", class: "small" + (w.treated ? " primary" : ""), text: w.treated ? "verbunden" : "unverbunden", onclick: () => { w.treated = !w.treated; commit(); } }),
+        h("button", { class: "x", text: "×", onclick: () => { ch.wounds.splice(idx, 1); commit(); } })),
+      h("div", { style: "margin-top:4px" }, field(() => w.penalty, v => w.penalty = v, { ph: "Abzug / Effekt (solange unverbunden)" }))));
+  });
+  c.appendChild(h("div", { class: "addbar" },
+    h("button", { class: "small", text: "+ Wunde (frei)", onclick: () => addWound(ch, { location: "", penalty: "", treated: false }) }),
+    h("button", { class: "small", text: "Aus dem Vault", onclick: () => openPicker("wounds", it => addWound(ch, it)) })));
+}
+
+/* ---------------- Ausrüstung & Lager ---------------- */
+function renderGear(host, ch, key) {
+  const isGear = key === "gear";
+  const c = card(host, isGear ? "Ausrüstung" : "Lager",
+    isGear ? "Was du am Körper trägst. Gewicht zählt gegen die Belastungsgrenze. Komponenten, Materialien und Beute trägst du hier als Gegenstände ein (Gewicht 1, Anzahl einstellbar)." + (ch.creation.done ? "" : " Zum Start: zwei gewöhnliche und ein bemerkenswerter Gegenstand aus der Tabelle.") : "Alles, was nicht am Mann ist: Fahrzeug, Versteck, Basis. Zählt nicht für die Belastung.");
+  ch[key].forEach((g, idx) => {
+    const isArmor = g.kind === "armor" || (g.armor | 0) > 0;
+    const r = h("div", { class: "row" },
+      field(() => g.name, v => g.name = v, { ph: "Gegenstand" }),
+      field(() => g.qty, v => g.qty = v, { numeric: true, cls: "w-sm", ph: "Anz." }),
+      field(() => g.weight, v => g.weight = v, { numeric: true, cls: "w-sm", ph: "Gew." }),
+      h("button", { class: "x", text: "×", onclick: () => { ch[key].splice(idx, 1); commit(); } }));
+    if (isGear && isArmor) r.appendChild(h("label", { class: "badge", style: "cursor:pointer" },
+      h("input", { type: "checkbox", checked: !!g.worn, style: "margin-right:4px", onchange: e => { g.worn = e.target.checked; commit(); } }),
+      "getragen · Rüstung " + (g.armor | 0) + (g.restriction ? " · Einschr. " + g.restriction : "")));
+    r.appendChild(field(() => g.notes, v => g.notes = v, { area: true, cls: "gearnotes", ph: "Notizen (Werte, Zustand, Herkunft …)" }));
+    c.appendChild(r);
+  });
+  c.appendChild(h("div", { class: "addbar" },
+    h("button", { class: "small primary", text: "Aus der Ausrüstungsliste", onclick: () => openPicker("gear", it => { ch[key].push(it); commit(); }, key) }),
+    h("button", { class: "small", text: "+ Gegenstand", onclick: () => { ch[key].push({ name: "", weight: "", qty: 1, notes: "" }); commit(); } })));
+  if (isGear) {
+    const limit = valOf(ch, "belastung"), total = carriedWeight(ch);
+    let cls = "fine", txt = "Nicht belastet";
+    if (total > limit * 4) { cls = "warn"; txt = "Über dem Maximum (" + limit * 4 + ") — so viel kannst du nicht tragen."; }
+    else if (total > limit * 3) { cls = "warn"; txt = "Schwer belastet (über " + limit * 3 + "): nur halbe Geschwindigkeit, keine Reaktionen, Nachteil auf körperliche Würfe."; }
+    else if (total > limit) { cls = "warn"; txt = "Belastet (über " + limit + "): Nachteil auf alle körperlichen Würfe."; }
+    c.appendChild(h("div", { class: "status " + cls, text: "Gewicht " + fmt(total) + " / " + limit + " — " + txt }));
+  }
+}
+
+/* ---------------- Notizen ---------------- */
+function renderNotes(host, ch) {
+  const c = card(host, "Notizen", "Klicken zum Bearbeiten. Markdown (fett, kursiv, Überschriften, Listen) wird dargestellt.");
+  notesField(c, () => ch.notes, v => ch.notes = v, "Hier klicken und losschreiben …", true);
+}
+
+/* ---------------- Punkte-Buchhaltung ---------------- */
+function renderAccounting(host, ch) {
+  const a = accounting(ch), st = domainStats(ch);
+  const row = (l, v, cls) => h("div", { class: "prow" }, h("span", { text: l }), h("span", { class: "v " + (cls || ""), text: v }));
+  const c = card(host, "Punkte-Buchhaltung");
+
+  if (a.creation) {
+    c.appendChild(h("div", { class: "hint", text: "Charaktererstellung: " + START_SKILL_POINTS + " Skillpunkte verteilen, Profession und arkanen Archetyp wählen, Fähigkeiten und Startmächte eintragen." }));
+    c.appendChild(row("Skillpunkte ausgegeben", a.skillPts + " / " + START_SKILL_POINTS));
+    DOMAINS.forEach(d => c.appendChild(row("   davon " + d.name, st[d.k].pts + " Punkte → Domäne " + st[d.k].val)));
+    c.appendChild(h("div", { class: "ptotal" }, h("span", { text: "Noch zu verteilen" }),
+      h("span", { class: a.skillLeft < 0 ? "badge warn" : a.skillLeft === 0 ? "badge fine" : "", text: a.skillLeft < 0 ? (-a.skillLeft) + " zu viel" : a.skillLeft })));
+    c.appendChild(row("Fähigkeiten gewählt", ch.abilities.length));
+    if (a.powerStart) c.appendChild(row((archetypeOf(ch) === "planer" ? "Rezepte" : "Mächte") + " (Punkte = Rang)", a.powerUsed + " von " + a.powerStart, a.powerUsed > a.powerStart ? "warn" : ""));
+    c.appendChild(row("Profession", ch.profession.name ? ch.profession.name + " (Stufe " + ch.profession.level + ")" : "noch keine", ch.profession.name ? "" : "warn"));
+    c.appendChild(h("div", { class: "addbar" }, h("button", {
+      class: "primary", text: "Charaktererstellung abschließen", onclick: async () => {
+        if (a.skillLeft > 0 && !(await BACKEND.confirm("Du hast noch " + a.skillLeft + " Skillpunkte nicht verteilt. Trotzdem abschließen?\n(Sie bleiben später frei nutzbar.)"))) return;
+        ch.creation = { done: true, base: { skillPts: Math.max(START_SKILL_POINTS, a.skillPts), profLevel: ch.profession.level } };
+        ch.abilities.forEach(x => { if (x.src !== "volk") x.src = "start"; }); ch.powers.forEach(x => { x.src = "start"; (x.more || []).forEach(m => m.src = "start"); });
+        commit();
+      }
+    })));
+    return;
+  }
+
+  c.appendChild(h("div", { class: "hint", text: "Aufstiegspunkte gibt es nach jeder Session (1 bis 4). Ausgeben kannst du sie für Skill-Steigerungen, Fähigkeiten (" + ABILITY_COST + "), Mächte (Kosten = Rang, eine Rang-3-Macht kostet 3; Planer wandeln 1 Aufstiegspunkt in 2 Machtpunkte um) und Professionsstufen (Stufe n kostet n)." }));
+  const earned = ch.advances.earned;
+  c.appendChild(h("div", { class: "adv" }, h("b", { text: "Erhalten: " + earned }),
+    h("button", { class: "small", text: "−1", disabled: earned <= 0, onclick: () => { ch.advances.earned = Math.max(0, earned - 1); commit(); } }),
+    [1, 2, 3, 4].map(n => h("button", { class: "small", text: "+" + n, onclick: () => { ch.advances.earned = earned + n; commit(); } }))));
+  const freeStart = Math.max(0, ch.creation.base.skillPts - a.skillPts);
+  if (freeStart > 0) c.appendChild(h("div", { class: "hint", text: "Du hast noch " + freeStart + " Skillpunkte der Charaktererstellung nicht verteilt — die kannst du kostenlos einsetzen, bevor Skill-Steigerungen Aufstiegspunkte kosten." }));
+  c.appendChild(row("Skill-Steigerungen", fmt(a.skillAdv)));
+  c.appendChild(row("Fähigkeiten (" + ch.abilities.filter(x => x.src === "kauf").length + " × " + ABILITY_COST + ")", fmt(a.abilityPts)));
+  const nBuys = a.powerLines.reduce((t, l) => t + l.buys.length, 0);
+  c.appendChild(row((archetypeOf(ch) === "planer" ? "Rezepte" : "Mächte") + " (" + nBuys + " Erwerbe, je Rang)" + (archetypeOf(ch) === "planer" ? " ÷ 2" : ""), fmt(a.powerPts)));
+  a.powerLines.forEach(l => c.appendChild(row("   " + (l.name || "(ohne Namen)") + (l.buys.some(x => x.label) ? ": " + l.buys.map(x => x.label || "–").join(", ") : ""), l.buys.reduce((t, x) => t + x.cost, 0) + " Pkt.")));
+  c.appendChild(row("Professionsstufen", fmt(a.profPts)));
+  c.appendChild(h("div", { class: "ptotal" }, h("span", { text: "Ausgegeben" }), h("span", { text: fmt(a.spent) })));
+  c.appendChild(h("div", { class: "ptotal", style: "border:none;margin:0;padding-top:2px" }, h("span", { text: "Verfügbar" }),
+    h("span", { class: "badge " + (a.left < 0 ? "warn" : a.left === 0 ? "fine" : ""), text: a.left < 0 ? fmt(a.left) + " (zu viel ausgegeben)" : fmt(a.left) })));
+  c.appendChild(h("div", { class: "addbar" }, h("button", {
+    class: "small", text: "Erstellung wieder öffnen", title: "Zum Korrigieren der Startwerte. Beim erneuten Abschließen gilt der dann aktuelle Stand als Start.", onclick: async () => {
+      if (await BACKEND.confirm("Die Charaktererstellung wieder öffnen?\nBeim erneuten Abschließen zählt der dann aktuelle Stand als Startausstattung.")) { ch.creation.done = false; commit(); }
+    }
+  })));
+}
+
+const api = (p, o) => BACKEND._fetch(p, o);
+
+/* ============================================================
+   Regelwerk (Wiki) — liest live aus dem Vault
+   ============================================================ */
+
+/* ---------------- Zustand ---------------- */
+let WIKI = { loaded: false, error: null, roots: [] };
+let wikiTitleMap = new Map();      // normalisierter Titel -> {root,path,title}
+let wikiActive = null;             // {root,path,title}
+let wikiNoteCache = new Map();     // "root|path" -> Notiz-JSON
+let wikiXlsxTab = new Map();       // "root|path" -> Blattname
+let wikiXlsxFilter = new Map();    // "root|path|blatt" -> Filtertext
+let wikiSearch = "";
+let wikiCollapsed = new Set();
+let wikiCollapsedInit = false;
+let wikiMobileContentView = false;
+let wikiPollTimer = null;
+let wikiTextHits = { q: "", items: [] };
+let wikiSearchTimer = null;
+
+const WIKI_GROUP_LABELS = {
+  "SVGA Edges & Hindrances": "Edges & Hindrances", "Mächte": "Mächte", "Fähigkeiten und Professionen": "Fähigkeiten", "Status": "Status-Effekte", "Wunden": "Wunden",
+};
+const wikiLabel = g => WIKI_GROUP_LABELS[g.normalize("NFC")] || g;
+
+async function loadWikiIndex(silent) {
+  try {
+    const res = await api("/api/wiki");
+    const data = await res.json();
+    const before = JSON.stringify(WIKI.roots);
+    WIKI.loaded = true;
+    WIKI.error = data.configured ? null : "VAULT_PATH ist in server.py noch nicht gesetzt.";
+    WIKI.roots = data.roots || [];
+    wikiTitleMap = new Map();
+    WIKI.roots.forEach(r => (r.notes || []).forEach(n => {
+      const key = nkey(n.title);
+      if (!wikiTitleMap.has(key)) wikiTitleMap.set(key, { root: r.key, path: n.path, title: n.title });
+    }));
+    if (!wikiCollapsedInit) {            // große Gruppen (Edges, Mächte) zunächst zugeklappt
+      WIKI.roots.forEach(r => {
+        const cnt = {};
+        (r.notes || []).forEach(n => cnt[n.group || ""] = (cnt[n.group || ""] || 0) + 1);
+        Object.entries(cnt).forEach(([g, c]) => { if (c > 40) wikiCollapsed.add(r.key + "|" + g); });
+      });
+      wikiCollapsedInit = true;
+    }
+    if (mode === "wiki" && (!silent || before !== JSON.stringify(WIKI.roots))) renderWiki();
+  } catch (e) {
+    if (!silent) { WIKI.loaded = true; WIKI.error = "Server nicht erreichbar."; if (mode === "wiki") renderWiki(); }
+  }
+}
+
+async function fetchNote(root, path) {
+  try {
+    const res = await api("/api/wiki/note?root=" + encodeURIComponent(root) + "&path=" + encodeURIComponent(path));
+    return await res.json();
+  } catch (e) { return { error: "Server nicht erreichbar." }; }
+}
+
+async function openWikiNote(root, path, title, anchor) {
+  wikiActive = { root, path, title };
+  wikiMobileContentView = true;
+  renderWiki();
+  window.scrollTo(0, 0);
+  const key = root + "|" + path;
+  const data = await fetchNote(root, path);
+  if (!data.error || !wikiNoteCache.has(key)) wikiNoteCache.set(key, data);
+  if (wikiActive && wikiActive.root === root && wikiActive.path === path) {
+    renderWikiContentOnly();
+    if (anchor) scrollToAnchor(anchor);
+  }
+}
+function scrollToAnchor(a) {
+  const el = document.querySelector('.wikicontent [data-slug="' + CSS.escape(a) + '"]');
+  if (!el) return;
+  el.scrollIntoView({ block: "start", behavior: "smooth" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+const resolveWikiLink = target => wikiTitleMap.get(noteKey(target)) || (target === "" && wikiActive ? wikiActive : null);
+
+/* ---------------- Aufbau ---------------- */
+function renderWiki() {
+  const host = document.getElementById("wikiApp");
+  host.innerHTML = "";
+  if (!WIKI.loaded) { host.appendChild(h("p", { class: "hint", text: "Lädt…" })); return; }
+  if (WIKI.error && !WIKI.roots.some(r => (r.notes || []).length)) { host.appendChild(h("p", { class: "hint", text: WIKI.error })); return; }
+
+  const list = h("div");
+  const search = h("input", { class: "wikisearch", type: "search", placeholder: "Regeln durchsuchen…", value: wikiSearch });
+  search.addEventListener("input", () => {
+    wikiSearch = search.value; renderWikiList(list);
+    clearTimeout(wikiSearchTimer);
+    wikiSearchTimer = setTimeout(runTextSearch, 280);
+  });
+  const sidebar = h("div", { class: "wikisidebar" }, search, list);
+  const content = h("div", { class: "wikicontent" });
+  const wrap = h("div", { class: "wikicontentwrap" },
+    h("button", { type: "button", class: "wikibackbtn small", text: "← Zur Liste", onclick: () => { wikiMobileContentView = false; renderWiki(); window.scrollTo(0, 0); } }),
+    content);
+  host.appendChild(h("div", { class: "wikigrid" + (wikiMobileContentView ? " contentview" : "") }, sidebar, wrap));
+  renderWikiList(list);
+  renderWikiContent(content);
+}
+function renderWikiContentOnly() {
+  const c = document.querySelector("#wikiApp .wikicontent");
+  if (c) renderWikiContent(c);
+}
+
+async function runTextSearch() {
+  const q = wikiSearch.trim();
+  if (q.length < 3) { wikiTextHits = { q: "", items: [] }; refreshList(); return; }
+  try {
+    const res = await api("/api/wiki/search?q=" + encodeURIComponent(q));
+    const data = await res.json();
+    if (wikiSearch.trim() !== q) return;
+    wikiTextHits = { q, items: data.items || [] };
+  } catch (e) { wikiTextHits = { q: "", items: [] }; }
+  refreshList();
+}
+function refreshList() { const l = document.querySelector("#wikiApp .wikisidebar > div"); if (l) renderWikiList(l); }
+
+function renderWikiList(host) {
+  host.innerHTML = "";
+  const q = nkey(wikiSearch);
+  const btn = (r, nn, extra) => {
+    const b = h("button", { type: "button", onclick: () => openWikiNote(r.key, nn.path, nn.title) }, nn.title);
+    if (nn.kind === "xlsx") b.appendChild(h("span", { class: "xlsxbadge", text: "XLS" }));
+    if (extra) b.appendChild(h("div", { class: "hint", style: "margin:1px 0 0;white-space:normal", text: extra }));
+    if (wikiActive && wikiActive.root === r.key && wikiActive.path === nn.path) b.className = "active";
+    return h("li", null, b);
+  };
+  WIKI.roots.forEach(r => {
+    const groups = new Map();
+    (r.notes || []).forEach(nn => { const g = nn.group || ""; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(nn); });
+    groups.forEach((notes, g) => {
+      const shown = q ? notes.filter(nn => nkey(nn.title).includes(q)) : notes;
+      if (!shown.length) return;
+      const key = r.key + "|" + g, collapsed = wikiCollapsed.has(key) && !q;
+      const wrap = h("div", { class: "wikigroup" });
+      wrap.appendChild(h("h3", { onclick: () => { wikiCollapsed.has(key) ? wikiCollapsed.delete(key) : wikiCollapsed.add(key); renderWikiList(host); } },
+        h("span", { text: (collapsed ? "▸ " : "") + (g ? wikiLabel(g) : r.label) }), h("span", { class: "count", text: shown.length })));
+      if (!collapsed) wrap.appendChild(h("ul", { class: "wikilist" }, shown.slice().sort((a, b) => a.title.localeCompare(b.title, "de")).map(nn => btn(r, nn))));
+      host.appendChild(wrap);
+    });
+  });
+  if (q && wikiTextHits.q && wikiTextHits.items.length) {
+    const wrap = h("div", { class: "wikigroup" }, h("h3", null, h("span", { text: "Treffer im Text" }), h("span", { class: "count", text: wikiTextHits.items.length })));
+    const ul = h("ul", { class: "wikilist" });
+    wikiTextHits.items.forEach(it => ul.appendChild(btn({ key: it.root }, { path: it.path, title: it.title, kind: "md" }, it.snippet)));
+    wrap.appendChild(ul); host.appendChild(wrap);
+  }
+  if (!host.children.length) host.appendChild(h("p", { class: "wikiempty", text: "Keine Treffer." }));
+}
+
+/* ---------------- Inhalt ---------------- */
+function renderWikiContent(host) {
+  host.innerHTML = ""; host.classList.remove("prose");
+  if (!wikiActive) { host.appendChild(h("p", { class: "wikiempty", text: "Wähle links einen Eintrag aus dem Regelwerk." })); return; }
+  const key = wikiActive.root + "|" + wikiActive.path;
+  const data = wikiNoteCache.get(key);
+  if (!data) { host.appendChild(h("p", { class: "hint", text: "Lädt…" })); return; }
+  if (data.error) { host.appendChild(h("p", { class: "hint", text: data.error })); return; }
+  const rootLabel = (WIKI.roots.find(r => r.key === wikiActive.root) || {}).label || "";
+  host.append(h("h2", { class: "wikititle", text: data.title }),
+    h("div", { class: "wikigroupname", text: rootLabel + (data.kind === "xlsx" ? " · Excel-Tabelle" : "") }));
+  if (data.kind === "xlsx") { renderWikiXlsx(host, data, key); return; }
+  host.classList.add("prose");
+  const fm = data.fm || {};
+  const keys = Object.keys(fm).filter(k => fm[k] != null && fm[k] !== "" && k !== "type");
+  if (keys.length) host.appendChild(h("div", { class: "wikimeta" }, keys.map(k => h("span", { class: "tag", text: k + ": " + fm[k] }))));
+  const body = h("div", { html: renderMD(data.body || "", resolveWikiLink) });
+  host.appendChild(body);
+  body.querySelectorAll("a.wikilink").forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();
+    const hit = wikiTitleMap.get(a.dataset.target) || wikiActive;
+    if (hit.root === wikiActive.root && hit.path === wikiActive.path) { if (a.dataset.anchor) scrollToAnchor(a.dataset.anchor); }
+    else openWikiNote(hit.root, hit.path, hit.title, a.dataset.anchor);
+  }));
+}
+
+function renderWikiXlsx(host, data, key) {
+  const sheets = data.sheets || [];
+  if (!sheets.length) { host.appendChild(h("p", { class: "wikiempty", text: "Leere Tabelle." })); return; }
+  if (!wikiXlsxTab.has(key) || !sheets.some(s => s.name === wikiXlsxTab.get(key))) wikiXlsxTab.set(key, sheets[0].name);
+  const active = sheets.find(s => s.name === wikiXlsxTab.get(key));
+  const fkey = key + "|" + active.name;
+
+  const tableHost = h("div", { class: "xlsxtablewrap" });
+  const filter = h("input", { type: "search", placeholder: "In diesem Blatt filtern…", value: wikiXlsxFilter.get(fkey) || "" });
+  filter.addEventListener("input", () => { wikiXlsxFilter.set(fkey, filter.value); drawXlsxTable(tableHost, active, filter.value); });
+  const tools = h("div", { class: "xlsxtools" }, filter);
+  if (sheets.length > 1) {
+    const tabs = h("div", { class: "tabs", style: "margin:0" });
+    sheets.forEach(sh => tabs.appendChild(h("button", { type: "button", class: "tab" + (sh.name === active.name ? " on" : ""), text: sh.name,
+      onclick: () => { wikiXlsxTab.set(key, sh.name); renderWikiContentOnly(); } })));
+    host.appendChild(tabs);
+  }
+  host.append(tools, tableHost);
+  drawXlsxTable(tableHost, active, filter.value);
+}
+
+function drawXlsxTable(host, sheet, filterText) {
+  host.innerHTML = "";
+  const rows = sheet.rows;
+  if (!rows.length) { host.appendChild(h("p", { class: "wikiempty", text: "Dieses Blatt ist leer." })); return; }
+  const cellText = v => v == null ? "" : String(v);
+  const head = rows[0].map(cellText);
+  let width = head.length; while (width && head[width - 1] === "") width--;
+  const ncols = Math.max(width, ...rows.map(r => r.length));
+  const q = nkey(filterText);
+  const body = h("tbody");
+  let pendingSection = null, shown = 0;
+  rows.slice(1).forEach(r => {
+    const cs = r.map(cellText);
+    const inside = cs.slice(0, width), outside = cs.slice(width).filter(Boolean).join(" ");
+    const filled = inside.map((c, i) => c ? i : -1).filter(i => i >= 0);
+    if (!filled.length && !outside) return;
+    if (filled.length === 1 && filled[0] === 0 || (!filled.length && outside)) {
+      pendingSection = h("tr", { class: "sec" }, h("td", { colspan: ncols, text: (inside[0] || "") + (outside ? "  —  " + outside : "") }));
+      if (!q) { body.appendChild(pendingSection); pendingSection = null; }
+      return;
+    }
+    if (q && !nkey(cs.join(" ")).includes(q)) return;
+    if (pendingSection) { body.appendChild(pendingSection); pendingSection = null; }
+    const tr = h("tr");
+    for (let i = 0; i < ncols; i++) tr.appendChild(h("td", { text: cs[i] || "" }));
+    body.appendChild(tr); shown++;
+  });
+  if (q && !shown) { host.appendChild(h("p", { class: "wikiempty", text: "Keine Zeilen gefunden." })); return; }
+  const thead = h("thead", null, h("tr", null, Array.from({ length: ncols }, (_, i) => h("th", { text: head[i] || "" }))));
+  host.appendChild(h("table", null, thead, body));
+}
+
+/* ---------------- Modus ---------------- */
+function startWikiPolling() {
+  if (wikiPollTimer) return;
+  wikiPollTimer = setInterval(async () => {
+    if (mode !== "wiki" || document.hidden) return;
+    await loadWikiIndex(true);
+    if (wikiActive) {   // geöffnete Notiz live nachziehen, falls im Vault geändert
+      const key = wikiActive.root + "|" + wikiActive.path;
+      const fresh = await fetchNote(wikiActive.root, wikiActive.path);
+      if (!fresh.error && JSON.stringify(fresh) !== JSON.stringify(wikiNoteCache.get(key))) {
+        wikiNoteCache.set(key, fresh);
+        const y = window.scrollY; renderWikiContentOnly(); window.scrollTo(0, y);
+      }
+    }
+  }, 20000);
+}
+
+/* ============================================================
+   Start, Tabs
+   ============================================================ */
+function renderApp() { if (mode === "sheet") render(); else renderWiki(); }
+
+function switchMode(m) {
+  mode = m;
+  document.getElementById("tabSheet").classList.toggle("on", m === "sheet");
+  document.getElementById("tabWiki").classList.toggle("on", m === "wiki");
+  document.getElementById("sheetControls").style.display = m === "sheet" ? "" : "none";
+  document.getElementById("app").style.display = m === "sheet" ? "" : "none";
+  document.getElementById("wikiApp").style.display = m === "wiki" ? "" : "none";
+  if (m === "wiki") {
+    flushSave();
+    if (!WIKI.loaded) loadWikiIndex(); else { renderWiki(); loadWikiIndex(true); }
+    startWikiPolling();
+  } else {
+    render();
+  }
+}
+
+document.getElementById("tabSheet").onclick = () => switchMode("sheet");
+document.getElementById("tabWiki").onclick = () => switchMode("wiki");
+document.getElementById("newChar").onclick = createCharacter;
+const libDlg = document.getElementById("libDialog");
+libDlg.addEventListener("click", e => { if (e.target === libDlg) libDlg.close(); });   // Klick auf den Hintergrund schließt
+
+loadData();
+
+</script>
+</body>
+</html>
