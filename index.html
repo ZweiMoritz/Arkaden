@@ -1753,7 +1753,11 @@ async function openWikiNote(root, path, title, anchor) {
   }
 }
 function scrollToAnchor(a) {
-  const el = document.querySelector('.wikicontent [data-slug="' + CSS.escape(a) + '"]');
+  let el = document.querySelector('.wikicontent [data-slug="' + CSS.escape(a) + '"]');
+  if (!el) {   // Überschrift wurde leicht umbenannt (z. B. „Inventar“ statt „Inventarplätze“): ähnlichste nehmen
+    const hs = [...document.querySelectorAll(".wikicontent [data-slug]")];
+    el = hs.find(x => a.startsWith(x.dataset.slug) || x.dataset.slug.startsWith(a)) || null;
+  }
   if (!el) return;
   el.scrollIntoView({ block: "start", behavior: "smooth" });
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
